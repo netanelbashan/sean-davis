@@ -1,0 +1,39 @@
+/* Sean Davis · Madison SPECS · design tokens
+   Solid blue = 5 years. Mint = 15 years. Outline = 27.5 or 39 years. */
+:root {
+  /* color: 60 paper, 30 ink, 10 blueprint */
+  --paper: #F2F4FA;      /* background */
+  --ink: #000E56;        /* text */
+  --blueprint: #0827C7;  /* headlines, buttons, solid parts */
+  --landscape: #55DCAC;  /* fills only, never text on a light background */
+  --white: #FFFFFF;      /* sheets on top of the paper */
+  --soft: #DBE2FA;       /* empty photo, unavailable button */
+  --muted: #4A5588;      /* example text in fields */
+  --line: #0827C733;     /* 1px rules */
+  --grid: #0827C712;     /* 48px graph paper */
+  --error: #B3261E;      /* form errors only */
+
+  /* type */
+  --display: "Syne", sans-serif;            /* 700, always with lining numerals */
+  --text: "Instrument Sans", sans-serif;    /* 400, 500, 600 */
+  --t-giant: min(9.3vw, 15.6svh);
+  --t-title: clamp(36px, 4.6vw, 76px);
+  --t-sub: clamp(21px, 1.9vw, 28px);
+  --t-body: 17px;
+  --t-small: 14px;
+
+  /* space: everything sits on the 48px grid */
+  --s-1: 12px; --s-2: 24px; --s-3: 48px; --s-4: 96px; --s-5: clamp(96px, 11vw, 168px);
+  --out: clamp(18px, 2.4vw, 36px);
+
+  /* shape: drawn things are square, the main button is a pill */
+  --r-drawn: 0; --r-pill: 99px;
+
+  /* motion */
+  --open: cubic-bezier(.16, 1, .3, 1);   /* the building opens, 1.9s */
+  --draw: cubic-bezier(.65, 0, .2, 1);   /* a line is drawn, .6s */
+  --press: cubic-bezier(.23, 1, .32, 1); /* a button answers, .16s */
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}

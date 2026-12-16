@@ -1,0 +1,27 @@
+import type { Metadata } from "next";
+import { Footer, Header } from "@/components/Frame";
+import { site } from "@/lib/site";
+
+export const metadata: Metadata = { title: "Privacy" };
+
+// Draft. Madison's legal team should review it before the site goes live.
+export default function Privacy() {
+  return (
+    <>
+      <Header simple />
+      <main id="main" className="plain">
+        <h1 className="giant">Privacy</h1>
+        <p className="lead">This site collects only what you type into the form, so Sean can answer you about your property.</p>
+        <h2>What you send</h2>
+        <p>Your name, phone number and email, and the property&apos;s type, address, purchase price and closing date.</p>
+        <h2>What happens to it</h2>
+        <ul><li>It is emailed to Sean Davis at Madison SPECS.</li><li>It is used to prepare your free analysis and to contact you about it.</li><li>It is not sold or shared for advertising.</li><li>The company that hosts this site and the service that delivers the email handle it on our behalf.</li></ul>
+        <h2>Cookies and tracking</h2>
+        <p>This site sets no advertising or analytics cookies.</p>
+        <h2>Seeing or deleting your details</h2>
+        <p>Write to <a className="lnk" href={`mailto:${site.email}`}>{site.email}</a> or call <a className="lnk" href={`tel:${site.tel}`}>{site.phone}</a>, and ask to see, correct or delete what you sent.</p>
+      </main>
+      <Footer />
+    </>
+  );
+}
