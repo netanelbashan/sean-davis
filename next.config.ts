@@ -3,7 +3,7 @@ import type { NextConfig } from "next";
 // Two ways to build:
 // - normal: a Node host (Vercel and similar). The form is emailed by app/api/lead/route.server.ts.
 // - static: `npm run build:pages`, for GitHub Pages. There is no server, so files ending in .server.ts are left out
-//   and the form opens the visitor's own email app instead.
+//   and the form is sent through FormSubmit (lib/send.ts).
 const base = process.env.PAGES_BASE ?? "";
 const isStatic = base !== "";
 

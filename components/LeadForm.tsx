@@ -3,14 +3,15 @@ import { useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { asDate, asMoney, asText, checkAll, checkField, NOT_CLOSED, personFields, propertyFields, subject, type Errors, type Field, type Lead } from "@/lib/lead";
-import { CONSENT, noServer, propertyTypes, site } from "@/lib/site";
+import { sendLead } from "@/lib/send";
+import { CONSENT, propertyTypes, site } from "@/lib/site";
 import { Arrow } from "./icons";
 
 const empty: Lead = { type: "", address: "", price: "", closing: "", name: "", phone: "", email: "" };
 
 export default function LeadForm() {
   const [lead, setLead] = useState(empty), [errors, setErrors] = useState<Errors>({}), [step, setStep] = useState(1);
-  const [state, setState] = useState<"idle" | "sending" | "failed" | "mail">("idle");
+  const [state, setState] = useState<"idle" | "sending" | "failed">("idle");
   const form = useRef<HTMLFormElement>(null), id = useRef(""), router = useRouter();
   const open = lead.closing === NOT_CLOSED;
   const mailto = `mailto:${site.email}?subject=${encodeURIComponent(subject(lead))}&body=${encodeURIComponent(asText(lead))}`;
@@ -24,13 +25,11 @@ export default function LeadForm() {
     e.preventDefault();
     if (step === 1) { if (good(propertyFields)) { setStep(2); focus("name"); } return; }
     if (state === "sending" || !good(personFields)) return;
-    if (noServer) { setState("mail"); location.href = mailto; return; }
     setState("sending");
     id.current ||= crypto.randomUUID(); // the same id on a retry, so Sean never gets the lead twice
     try {
       const trap = (form.current!.elements.namedItem("company_site") as HTMLInputElement).value;
-      const res = await fetch("/api/lead", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...lead, id: id.current, company_site: trap }), signal: AbortSignal.timeout(15000) });
-      if (!res.ok) throw new Error(String(res.status));
+      await sendLead(lead, id.current, trap);
       router.push("/thanks");
     } catch { setState("failed"); }
   }
@@ -70,11 +69,11 @@ export default function LeadForm() {
           {field("phone", "Phone number", { type: "tel", autoComplete: "tel", placeholder: "732-555-0123", enterKeyHint: "next" })}
           {field("email", "Email", { type: "email", autoComplete: "email", placeholder: "you@company.com", enterKeyHint: "send" })}
           <button className="btn" type="submit" aria-disabled={state === "sending"}>{state === "sending" ? "Sending…" : "Get my free analysis"}<Arrow /></button>
-          <p className="small">{noServer && "This opens an email to Sean with your details filled in. You press send. "}{CONSENT} <Link className="inline" href="/privacy">Privacy</Link></p>
+          <p className="small">{CONSENT} <Link className="inline" href="/privacy">Privacy</Link></p>
           <button className="lnk" type="button" onClick={() => { setStep(1); focus("address"); }}>Back to the property</button>
         </div>
       )}
-      <div role="status">{state === "mail" && <p className="fail note-ok">Your email app should now be open, with everything filled in. Press send there and Sean will get it. Nothing opened? <a href={mailto}>Try again</a> or <a href={`tel:${site.tel}`}>call {site.phone}</a>.</p>}{state === "failed" && <p className="fail">It didn&apos;t go through, but your details are still here. Try again, <a href={`tel:${site.tel}`}>call {site.phone}</a>, or <a href={mailto}>send it from your own email</a>.</p>}</div>
+      <div role="status">{state === "failed" && <p className="fail">It didn&apos;t go through, but your details are still here. Try again, <a href={`tel:${site.tel}`}>call {site.phone}</a>, or <a href={mailto}>send it from your own email</a>.</p>}</div>
     </form>
   );
 }

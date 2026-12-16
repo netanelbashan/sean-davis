@@ -8,7 +8,7 @@ One-page site. Next.js, no database, no cookies.
 - **The 3D building**: `lib/building.ts`. The scroll story that drives it: `components/Story.tsx`
 
 ## GitHub Pages (the preview)
-`npm run build:pages -- sean-davis netanelbashan` writes a static copy to `out/`, which goes on the `gh-pages` branch. GitHub Pages has no server, so there the form opens the visitor's own email app. Search engines are told to stay out of the preview.
+`npm run build:pages -- sean-davis netanelbashan` writes a static copy to `out/`, which goes on the `gh-pages` branch. GitHub Pages has no server, so there the form is emailed through FormSubmit (`lib/send.ts`). Sean has to activate it once, from an email FormSubmit sends him after the first submission. That email also gives a private code: set it as `NEXT_PUBLIC_FORM_ID` when building to keep his address out of the request. Search engines are told to stay out of the preview.
 
 ## Before going live
 1. Copy `.env.example` to `.env.local` (or the host's settings) and fill it in. Without the two email values the form answers with an error and offers phone and email instead.

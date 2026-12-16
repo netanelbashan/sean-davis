@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Footer, Header } from "@/components/Frame";
-import { site } from "@/lib/site";
+import { noServer, site } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Privacy" };
 
@@ -15,7 +15,7 @@ export default function Privacy() {
         <h2>What you send</h2>
         <p>Your name, phone number and email, and the property&apos;s type, address, purchase price and closing date.</p>
         <h2>What happens to it</h2>
-        <ul><li>It is emailed to Sean Davis at Madison SPECS.</li><li>It is used to prepare your free analysis and to contact you about it.</li><li>It is not sold or shared for advertising.</li><li>The company that hosts this site and the service that delivers the email handle it on our behalf.</li></ul>
+        <ul><li>It is emailed to Sean Davis at Madison SPECS.</li><li>It is used to prepare your free analysis and to contact you about it.</li><li>It is not sold or shared for advertising.</li><li>The company that hosts this site and the service that delivers the email handle it on our behalf.</li>{noServer && <li>The email is delivered by FormSubmit (formsubmit.co), which says it keeps a copy for 30 days.</li>}</ul>
         <h2>Cookies and tracking</h2>
         <p>This site sets no advertising or analytics cookies.</p>
         <h2>Seeing or deleting your details</h2>

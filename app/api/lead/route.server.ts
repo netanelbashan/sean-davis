@@ -1,4 +1,5 @@
 // Receives a lead and emails it to Sean through Resend.
+// Not used on GitHub Pages, see lib/send.ts.
 // Needs RESEND_API_KEY and LEAD_FROM (an address on a domain verified in Resend). See .env.example.
 // While developing without a key, leads go to .data/leads.jsonl so the whole flow can be tested. No email is sent.
 import { appendFile, mkdir } from "node:fs/promises";
