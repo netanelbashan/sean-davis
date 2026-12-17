@@ -7,7 +7,7 @@ export const site = {
   company: "Madison SPECS",
   phone: "732-298-9003",
   tel: "+17322989003",
-  email: "SDavis@madisonspecs.com",
+  email: "SeanDavis@madisonspecs.com",
   address: { street: "1125 Ocean Ave", city: "Lakewood", state: "NJ", zip: "08701" },
   linkedin: "https://www.linkedin.com/in/sean-davis-09a5b0152/",
   /** Calendly or similar. Empty = the page offers a phone call instead. */
