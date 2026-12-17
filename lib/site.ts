@@ -10,6 +10,11 @@ export const site = {
   email: "SeanDavis@madisonspecs.com",
   address: { street: "1125 Ocean Ave", city: "Lakewood", state: "NJ", zip: "08701" },
   linkedin: "https://www.linkedin.com/in/sean-davis-09a5b0152/",
+  /** Web3Forms keys, used only on the static site. Each one delivers to the inbox it was created with, and is safe to be public.
+   *  formKey = Sean's inbox. Empty until he creates it: the form then offers a call or an email instead. */
+  formKey: "" as string,
+  /** Used only when the page is opened with ?test */
+  testFormKey: "944b2a26-47c8-424a-9b03-712335d8ceef" as string,
   /** Calendly or similar. Empty = the page offers a phone call instead. */
   bookingUrl: process.env.NEXT_PUBLIC_BOOKING_URL ?? "",
   /** Set when the domain is known. Empty = search engines are told to stay out. */
@@ -20,7 +25,7 @@ export const site = {
 
 /** Adds the folder the site lives in, for files under /public (GitHub Pages serves it from /repo-name) */
 export const file = (path: string) => `${process.env.NEXT_PUBLIC_BASE ?? ""}${path}`;
-/** True on a host without a server: the form then goes out through the visitor's own email app */
+/** True on a host without a server: the form then goes out through Web3Forms (lib/send.ts) */
 export const noServer = process.env.NEXT_PUBLIC_STATIC === "1";
 
 export const CONSENT = "By sending this form you agree that Sean may call or email you about your property.";

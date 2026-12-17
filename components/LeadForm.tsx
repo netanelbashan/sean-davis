@@ -13,9 +13,8 @@ export default function LeadForm() {
   const [lead, setLead] = useState(empty), [errors, setErrors] = useState<Errors>({}), [step, setStep] = useState(1);
   const [state, setState] = useState<"idle" | "sending" | "failed">("idle");
   const form = useRef<HTMLFormElement>(null), id = useRef(""), router = useRouter();
-  // Open the page with ?test to send a lead to another inbox. The address is never read from the link,
-  // so nobody can share a link that quietly sends Sean's leads somewhere else.
-  const [testing, setTesting] = useState(false), [testTo, setTestTo] = useState<string>(site.email), [answer, setAnswer] = useState("");
+  // Open the page with ?test to send a lead to the test inbox instead of Sean. The form says so clearly.
+  const [testing, setTesting] = useState(false), [answer, setAnswer] = useState("");
   useEffect(() => { if (noServer && new URLSearchParams(location.search).has("test")) setTesting(true); }, []);
   const open = lead.closing === NOT_CLOSED;
   const mailto = `mailto:${site.email}?subject=${encodeURIComponent(subject(lead))}&body=${encodeURIComponent(asText(lead))}`;
@@ -29,17 +28,15 @@ export default function LeadForm() {
     e.preventDefault();
     if (step === 1) { if (good(propertyFields)) { setStep(2); focus("name"); } return; }
     if (state === "sending" || !good(personFields)) return;
-    const to = testTo.trim();
-    if (testing && checkField("email", to)) { setAnswer("Check the test address above."); setState("failed"); return; }
     setState("sending");
     id.current ||= crypto.randomUUID(); // the same id on a retry, so Sean never gets the lead twice
     try {
       const trap = (form.current!.elements.namedItem("company_site") as HTMLInputElement).value;
-      await sendLead(lead, id.current, trap, testing ? to : "");
+      await sendLead(lead, id.current, trap, testing);
       router.push("/thanks");
     } catch (err) {
       const e = err as Error;
-      setAnswer(e.name === "TimeoutError" ? "FormSubmit did not answer within 20 seconds." : e.message);
+      setAnswer(e.name === "TimeoutError" ? "The email service did not answer within 20 seconds." : e.name === "TypeError" ? "The email service could not be reached, or it blocked this browser." : e.message);
       setState("failed");
     }
   }
@@ -55,11 +52,7 @@ export default function LeadForm() {
   return (
     <form className="sheet" id="lead-form" ref={form} onSubmit={submit} noValidate aria-labelledby="ask-title">
       {testing && (
-        <div className="test"><div className="f">
-          <label htmlFor="test-to">Test mode: send this lead to</label>
-          <input id="test-to" type="email" value={testTo} onChange={(e) => setTestTo(e.target.value)} autoComplete="email" aria-describedby="test-note" />
-          <p className="small" id="test-note">Only for this visit. Everyone else&apos;s leads still go to {site.email}.</p>
-        </div></div>
+        <p className="test"><strong>Test mode.</strong> This lead goes to the test inbox, not to Sean.</p>
       )}
       <ol className="steps"><li aria-current={step === 1 ? "step" : undefined}>1. The property</li><li aria-current={step === 2 ? "step" : undefined}>2. You</li></ol>
       <div className="trap" aria-hidden="true"><label>Leave this empty<input name="company_site" tabIndex={-1} autoComplete="off" /></label></div>
@@ -90,7 +83,7 @@ export default function LeadForm() {
           <button className="lnk" type="button" onClick={() => { setStep(1); focus("address"); }}>Back to the property</button>
         </div>
       )}
-      <div role="status">{state === "failed" && testing && <p className="fail">Test not delivered to {testTo.trim()}. Answer: {answer}</p>}{state === "failed" && !testing && <p className="fail">It didn&apos;t go through, but your details are still here. Try again, <a href={`tel:${site.tel}`}>call {site.phone}</a>, or <a href={mailto}>send it from your own email</a>.</p>}</div>
+      <div role="status">{state === "failed" && testing && <p className="fail">Test not delivered. Answer: {answer}</p>}{state === "failed" && !testing && <p className="fail">It didn&apos;t go through, but your details are still here. Try again, <a href={`tel:${site.tel}`}>call {site.phone}</a>, or <a href={mailto}>send it from your own email</a>.</p>}</div>
     </form>
   );
 }

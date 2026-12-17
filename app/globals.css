@@ -153,7 +153,7 @@ section { position: relative; }
 .f input::placeholder { color: var(--muted); opacity: .85; } .f input:focus { background-size: 100% 3px; } .f:focus-within label { color: var(--blueprint); } .f input:disabled { cursor: not-allowed; border-bottom-style: dashed; }
 .f[data-bad] input { border-color: var(--error); background-image: linear-gradient(var(--error), var(--error)); background-size: 100% 3px; } .e { display: block; padding-top: 7px; font-size: 16px; color: var(--error); }
 .f input:-webkit-autofill { -webkit-text-fill-color: var(--ink); box-shadow: 0 0 0 100px #fff inset; }
-.test { padding: 20px 24px; background: var(--soft); border-bottom: 1px solid var(--blueprint); } .test .small { margin-top: 8px; overflow-wrap: anywhere; } .fail { overflow-wrap: anywhere; }
+.test { padding: 20px 24px; background: var(--soft); border-bottom: 1px solid var(--blueprint); } .fail { overflow-wrap: anywhere; }
 .trap { position: absolute; left: -9999px; } .fail { margin: 0 24px 24px; padding: 14px 16px; border: 1.5px solid var(--error); }
 
 /* end */
