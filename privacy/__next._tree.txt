@@ -1,6 +1,6 @@
-:HL["/sean-davis/_next/static/chunks/0pbb4xp8d4-5o.css","style"]
+:HL["/sean-davis/_next/static/chunks/0e5yux030jeye.css","style"]
 :HL["/sean-davis/_next/static/media/37fd20ab8449d3d5-s.p.28kl9fm_k8os3.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/sean-davis/_next/static/media/4cf231d25563e07b-s.p.2874ccu1_u7jf.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"privacy","h":64,"c":"$Q2"}]]
-0:{"b":"rEztOyR03ztATWsfGrB66","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
+0:{"b":"YJNq6gMs4vqGva6WgHKjF","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
