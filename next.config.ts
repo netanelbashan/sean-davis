@@ -5,7 +5,7 @@ import type { NextConfig } from "next";
 // - static: `npm run build:pages`, for GitHub Pages. There is no server, so files ending in .server.ts are left out
 //   and the form is sent through Web3Forms (lib/send.ts).
 const base = process.env.PAGES_BASE ?? "";
-const isStatic = base !== "";
+const isStatic = process.env.PAGES === "1";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,

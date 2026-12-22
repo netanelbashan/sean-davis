@@ -42,7 +42,7 @@ export default function Home() {
             {site.photo
               // eslint-disable-next-line @next/next/no-img-element
               ? <img src={file(site.photo)} alt={`${site.name}, ${site.role}`} width={900} height={1125} loading="lazy" />
-              : <p><b>Sean&apos;s photo goes here</b></p>}
+              : <p className="d" aria-hidden="true">SD</p>}
           </div>
           <div className="sean-text">
             <h2 id="sean-title">Hi, I&apos;m Sean.</h2>
