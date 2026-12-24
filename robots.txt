@@ -1,6 +1,5 @@
 User-Agent: *
 Allow: /
-Disallow: /thanks
 Disallow: /api/
 
 Sitemap: https://sdcostseg.com/sitemap.xml
