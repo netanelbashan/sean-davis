@@ -19,6 +19,8 @@ export const site = {
   bookingUrl: process.env.NEXT_PUBLIC_BOOKING_URL ?? "",
   /** Set when the domain is known. Empty = search engines are told to stay out. */
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "",
+  /** Google Analytics measurement ID (public by nature). Empty = no measuring. */
+  gaId: "G-JWRWXLBR06" as string,
   /** Path under /public, e.g. "/sean.jpg". Empty = his initials. */
   photo: "" as string,
 } as const;

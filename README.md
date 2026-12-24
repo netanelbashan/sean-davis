@@ -15,3 +15,7 @@ One-page site. Next.js, no database, no cookies.
 2. Put Sean's photo in `public/` and set `photo` in `lib/site.ts`.
 3. Have Madison review `app/privacy/page.tsx`.
 4. On another host, set `NEXT_PUBLIC_SITE_URL`. Without it search engines are told to stay out.
+
+## Visit statistics
+
+Google Analytics, measurement ID in `lib/site.ts` (`gaId`), code in `components/Analytics.tsx`. It counts only on the real domain. Events: `phone_click`, `email_click`, and `generate_lead` when a form is delivered. Never send form contents to it. If the tracking changes, update `app/privacy/page.tsx`.

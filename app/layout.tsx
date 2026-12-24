@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Instrument_Sans, Syne } from "next/font/google";
+import Analytics from "@/components/Analytics";
 import { site } from "@/lib/site";
 import "./tokens.css";
 import "./globals.css";
@@ -23,5 +24,5 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: "#F2F4FA" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return <html lang="en" className={`${syne.variable} ${text.variable}`} data-scroll-behavior="smooth"><body>{children}</body></html>;
+  return <html lang="en" className={`${syne.variable} ${text.variable}`} data-scroll-behavior="smooth"><body>{children}<Analytics /></body></html>;
 }

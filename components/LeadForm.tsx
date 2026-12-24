@@ -17,6 +17,7 @@ export default function LeadForm() {
   const [testing, setTesting] = useState(false), [answer, setAnswer] = useState("");
   useEffect(() => { if (noServer && new URLSearchParams(location.search).has("test")) setTesting(true); }, []);
   const open = lead.closing === NOT_CLOSED;
+  // opened on click and kept out of the link itself, because Analytics can record link addresses
   const mailto = `mailto:${site.email}?subject=${encodeURIComponent(subject(lead))}&body=${encodeURIComponent(asText(lead))}`;
 
   const focus = (f: Field) => requestAnimationFrame(() => form.current?.querySelector<HTMLElement>(`[name="${f}"]:not(:disabled)`)?.focus());
@@ -38,6 +39,7 @@ export default function LeadForm() {
     try {
       const trap = (form.current!.elements.namedItem("company_site") as HTMLInputElement).value;
       await sendLead(lead, id.current, trap, testing);
+      if (!testing && !trap) (window as { gtag?: (...a: unknown[]) => void }).gtag?.("event", "generate_lead"); // that it happened, never the details
       router.push("/thanks");
     } catch (err) {
       const e = err as Error;
@@ -87,7 +89,7 @@ export default function LeadForm() {
             <button className="btn" type="submit" aria-disabled={state === "sending"}>{state === "sending" ? "Sending…" : "Get my free analysis"}<Arrow /></button>
             <div role="status" ref={status}>{state === "failed" && (testing
               ? <p className="fail">Test not delivered. Answer: {answer}</p>
-              : <p className="fail">It didn&apos;t go through, but your details are still here. Try again, <a href={`tel:${site.tel}`}>call {site.phone}</a>, or <a href={mailto}>send it from your own email</a>.</p>)}</div>
+              : <p className="fail">It didn&apos;t go through, but your details are still here. Try again, <a href={`tel:${site.tel}`}>call {site.phone}</a>, or <a href={`mailto:${site.email}`} onClick={(e) => { e.preventDefault(); location.href = mailto; }}>send it from your own email</a>.</p>)}</div>
           </div>
           <p className="small">{CONSENT} <Link className="inline" href="/privacy" target="_blank">Privacy<span className="sr"> (opens in a new tab)</span></Link></p>
           <button className="lnk" type="button" onClick={() => { setStep(1); setState("idle"); focus("address"); }}>Back to the property</button>

@@ -15,13 +15,15 @@ export default function Privacy() {
       <Header simple />
       <main id="main" className="plain">
         <h1 className="giant">Privacy</h1>
-        <p className="lead">This site collects only what you type into the form, so Sean can answer you about your property.</p>
+        <p className="lead">This site collects what you type into the form, so Sean can answer you about your property, and basic visit statistics.</p>
         <h2>What you send</h2>
         <p>Your name, phone number and email, and the property&apos;s type, address, purchase price and closing date.</p>
         <h2>What happens to it</h2>
         <ul><li>It is emailed to Sean Davis at Madison SPECS.</li><li>It is used to prepare your free analysis and to contact you about it.</li><li>It is not sold or shared for advertising.</li><li>The company that hosts this site and the service that delivers the email handle it on our behalf.</li>{noServer && <li>The email is delivered by Web3Forms (web3forms.com). It says it does not store what you send, but its server logs may hold personal details for up to about two months.</li>}</ul>
         <h2>Cookies and tracking</h2>
-        <p>This site sets no advertising or analytics cookies.</p>
+        <p>This site uses Google Analytics to see how many people visit, how they found the site, which pages they open, what kind of device they use and roughly where they are. It sets cookies to do that, except for visitors from the European Economic Area, the UK and Switzerland. There are no advertising cookies.</p>
+        <p>What you type into the form is never sent to Google Analytics.</p>
+        <p>To stay out of the statistics, turn on Global Privacy Control in your browser or install <a className="inline" href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener noreferrer">Google&apos;s opt-out add-on<span className="sr"> (opens in a new tab)</span></a>. Google explains <a className="inline" href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">how it uses this information<span className="sr"> (opens in a new tab)</span></a>.</p>
         <h2>Seeing or deleting your details</h2>
         <p>Write to <a className="lnk" href={`mailto:${site.email}`}>{site.email}</a> or call <a className="lnk" href={`tel:${site.tel}`}>{site.phone}</a>, and ask to see, correct or delete what you sent.</p>
       </main>
