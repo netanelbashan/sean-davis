@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   description,
   alternates: site.url ? { canonical: "./" } : undefined,
   robots: site.url ? undefined : { index: false, follow: false }, // no domain yet: keep the draft out of search
-  openGraph: { title: "We break down your building. You bring down your tax bill.", description, type: "website", locale: "en_US", siteName: "Sean Davis, Madison SPECS" },
+  openGraph: { title: "We break down your building. You bring down your tax bill.", description, url: "./", type: "website", locale: "en_US", siteName: "Sean Davis, Madison SPECS" },
   twitter: { card: "summary_large_image" },
   formatDetection: { telephone: false },
 };

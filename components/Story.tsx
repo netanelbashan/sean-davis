@@ -1,6 +1,7 @@
 "use client";
 // The opening screen and the breakdown share one building. It opens once when the page loads,
 // then scrolling moves it to the middle, takes it apart and colors it in by tax life.
+import Link from "next/link";
 import { useEffect, useRef } from "react";
 import type { Anchor } from "@/lib/building";
 import { file } from "@/lib/site";
@@ -35,13 +36,17 @@ export default function Story() {
       if (dead) return;
       const $ = <T extends Element>(s: string) => el.querySelector<T>(s)!;
       const canvas = $<HTMLCanvasElement>("canvas"), stage = $<HTMLElement>(".stage"), poster = $<HTMLImageElement>(".poster");
-      const slots = [$<HTMLElement>(".slot-hero"), $<HTMLElement>(".slot-mid")], beats = [...el.querySelectorAll<HTMLElement>("[data-beat]")];
+      const slots = [$<HTMLElement>(".slot-hero"), $<HTMLElement>(".slot-mid")], beats = [...el.querySelectorAll<HTMLElement>("[data-beat]")], cards = beats.map((e) => e.querySelector<HTMLElement>(".say")!);
       const nums = [...el.querySelectorAll<HTMLElement>("[data-num]")];
       const labels = [...el.querySelectorAll<HTMLElement>("[data-label]")].map((e, i) => ({ e, ...LABELS[i], line: el.querySelectorAll("polyline")[i], dot: el.querySelectorAll("circle")[i] }));
 
       let gl: InstanceType<typeof THREE.WebGLRenderer>;
       try { gl = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" }); }
-      catch { poster.src = file("/drawings/open.webp"); return; } // no WebGL: the still drawing stays
+      catch { // no WebGL: a still drawing, which moves to the middle once the opening screen is behind
+        poster.removeAttribute("srcset"); poster.src = file("/drawings/open.webp");
+        const move = () => { el.toggleAttribute("data-mid", -el.getBoundingClientRect().top > innerHeight * 0.3); };
+        move(); addEventListener("scroll", move, { passive: true }); stop = () => removeEventListener("scroll", move); return;
+      }
       const b = createBuilding(), scene = new THREE.Scene(), cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 200), v = new THREE.Vector3();
       scene.add(b.root);
       const aim = (yaw: number, pitch: number) => {
@@ -62,7 +67,7 @@ export default function Story() {
 
       const reduce = matchMedia("(prefers-reduced-motion: reduce)"), hover = matchMedia("(hover: hover) and (pointer: fine)");
       let size = { w: 0, h: 0 }, frames: { k: number; cx: number; cy: number; mx: number; my: number }[] = [], centers: number[] = [];
-      let target = 0, s = -1, tilt = 0, tiltTo = 0, opening = reduce.matches ? 1 : 0, t0 = 0, last = 0, raf = 0, visible = true;
+      let target = 0, s = -1, tilt = 0, tiltTo = 0, opening = reduce.matches ? 1 : 0, t0 = 0, last = 0, raf = 0, visible = true, phone = false;
 
       const measure = () => {
         const c = stage.getBoundingClientRect();
@@ -74,13 +79,18 @@ export default function Story() {
           return { k: Math.min(r.width / (o.x1 - o.x0), r.height / (o.y1 - o.y0)), cx: (r.left + r.right) / 2 - c.left, cy: (r.top + r.bottom) / 2 - c.top, mx: (o.x0 + o.x1) / 2, my: (o.y0 + o.y1) / 2 };
         });
         const top = el.getBoundingClientRect().top;
-        centers = [size.h / 2, ...beats.map((e) => { const r = e.getBoundingClientRect(); return size.w < 821 ? r.bottom - top - size.h / 2 : r.top - top + r.height / 2; })]; // on a phone the text card sits at the bottom
+        phone = size.w < 821;
+        if (phone) { // the cards lock at the bottom of the screen, each one sliding over the last: a step is reached when its card locks
+          let y = $<HTMLElement>(".hero").offsetHeight;
+          centers = [size.h / 2, ...cards.map((e) => { const c = getComputedStyle(e); y += parseFloat(c.marginTop); const lock = y - parseFloat(c.top); y += e.offsetHeight; return lock + size.h / 2; })];
+        } else centers = [size.h / 2, ...beats.map((e) => { const r = e.getBoundingClientRect(); return r.top - top + r.height / 2; })];
         read(); kick();
       };
       const read = () => {
         const y = -el.getBoundingClientRect().top + size.h / 2;
         let i = 0; while (i < centers.length - 2 && y > centers[i + 1]) i++;
-        const f = clamp((y - centers[i]) / (centers[i + 1] - centers[i] || 1));
+        let f = clamp((y - centers[i]) / (centers[i + 1] - centers[i] || 1));
+        if (phone && i) f = clamp((f - 0.45) / 0.55); // hold still while a card is being read, move while the next one arrives
         target = reduce.matches ? i + Math.round(f) : i + f * f * (3 - 2 * f); // eased, so every step gets a moment to rest
       };
       const draw = () => {
@@ -130,7 +140,7 @@ export default function Story() {
         <div className="nums"><span className="d" data-num>39</span><span className="d" data-num>15</span><span className="d" data-num>5</span></div>
         <div className="slot-hero">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="poster" src={file("/drawings/poster.webp")} alt="" width={1200} height={1076} />
+          <img className="poster" src={file("/drawings/poster.webp")} srcSet={`${file("/drawings/poster-s.webp")} 760w, ${file("/drawings/poster.webp")} 1200w`} sizes="(max-width: 820px) 62vw, 49vw" alt="" width={1200} height={1076} fetchPriority="high" />
         </div>
         <div className="slot-mid" />
         <canvas />
@@ -142,7 +152,7 @@ export default function Story() {
         <div className="copy">
           <h1><span className="giant">We break down your building.</span> <span className="second">You bring down your tax bill.</span></h1>
           <p className="lead">Engineer-led cost segregation studies for real estate investors.</p>
-          <a className="btn" href="#analysis">Get my free analysis<Arrow /></a>
+          <Link className="btn" href="#analysis">Get my free analysis<Arrow /></Link>
         </div>
         <ul className="facts"><li>All 50 states</li><li>Site visit by an engineer</li><li>Full audit support</li></ul>
       </section>
@@ -163,7 +173,7 @@ export default function Story() {
         <div className="beat" data-beat><div className="say">
           <p className="key"><i className="k-5" />5 years</p><h3>What&apos;s inside</h3>
           <p>Carpet, cabinets and decorative lighting wear out fast, and the tax rules agree. Moving them here puts bigger deductions in your first years.</p>
-          <a className="btn" href="#analysis">See what my building has<Arrow /></a>
+          <Link className="btn" href="#analysis">See what my building has<Arrow /></Link>
         </div></div>
       </section>
     </div>

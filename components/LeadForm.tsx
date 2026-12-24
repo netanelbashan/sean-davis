@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { asDate, asMoney, asText, checkAll, checkField, NOT_CLOSED, personFields, propertyFields, subject, type Errors, type Field, type Lead } from "@/lib/lead";
+import { asDate, asMoney, asText, checkAll, checkField, NOT_CLOSED, personFields, propertyFields, subject, tidy, type Errors, type Field, type Lead } from "@/lib/lead";
 import { sendLead } from "@/lib/send";
 import { CONSENT, noServer, propertyTypes, site } from "@/lib/site";
 import { Arrow } from "./icons";
@@ -21,8 +21,13 @@ export default function LeadForm() {
 
   const focus = (f: Field) => requestAnimationFrame(() => form.current?.querySelector<HTMLElement>(`[name="${f}"]:not(:disabled)`)?.focus());
   const set = (f: Field, v: string) => { setLead((l) => ({ ...l, [f]: v })); if (errors[f]) setErrors((e) => ({ ...e, [f]: checkField(f, v) })); };
-  const leave = (f: Field) => { if (lead[f]) setErrors((e) => ({ ...e, [f]: checkField(f, lead[f]) })); };
-  const good = (list: Field[]) => { const e = checkAll(lead, list); setErrors(e); const first = list.find((f) => e[f]); if (first) focus(first); return !first; };
+  const leave = (f: Field) => { const v = tidy(f, lead[f]); if (v !== lead[f]) set(f, v); if (v) setErrors((e) => ({ ...e, [f]: checkField(f, v) })); };
+  const good = (list: Field[]) => { const l = { ...lead, price: tidy("price", lead.price), closing: tidy("closing", lead.closing) }; setLead(l); const e = checkAll(l, list); // Enter sends the form without leaving the field
+    setErrors(e); const first = list.find((f) => e[f]); if (first) focus(first); return !first; };
+
+  // the answer may land below the screen, so bring it into view
+  const status = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (state === "failed") status.current?.scrollIntoView({ block: "nearest" }); }, [state]);
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -78,12 +83,16 @@ export default function LeadForm() {
           {field("name", "Name", { autoComplete: "name", enterKeyHint: "next" })}
           {field("phone", "Phone number", { type: "tel", autoComplete: "tel", placeholder: "732-555-0123", enterKeyHint: "next" })}
           {field("email", "Email", { type: "email", autoComplete: "email", placeholder: "you@company.com", enterKeyHint: "send" })}
-          <button className="btn" type="submit" aria-disabled={state === "sending"}>{state === "sending" ? "Sending…" : "Get my free analysis"}<Arrow /></button>
-          <p className="small">{CONSENT} <Link className="inline" href="/privacy">Privacy</Link></p>
-          <button className="lnk" type="button" onClick={() => { setStep(1); focus("address"); }}>Back to the property</button>
+          <div>
+            <button className="btn" type="submit" aria-disabled={state === "sending"}>{state === "sending" ? "Sending…" : "Get my free analysis"}<Arrow /></button>
+            <div role="status" ref={status}>{state === "failed" && (testing
+              ? <p className="fail">Test not delivered. Answer: {answer}</p>
+              : <p className="fail">It didn&apos;t go through, but your details are still here. Try again, <a href={`tel:${site.tel}`}>call {site.phone}</a>, or <a href={mailto}>send it from your own email</a>.</p>)}</div>
+          </div>
+          <p className="small">{CONSENT} <Link className="inline" href="/privacy" target="_blank">Privacy<span className="sr"> (opens in a new tab)</span></Link></p>
+          <button className="lnk" type="button" onClick={() => { setStep(1); setState("idle"); focus("address"); }}>Back to the property</button>
         </div>
       )}
-      <div role="status">{state === "failed" && testing && <p className="fail">Test not delivered. Answer: {answer}</p>}{state === "failed" && !testing && <p className="fail">It didn&apos;t go through, but your details are still here. Try again, <a href={`tel:${site.tel}`}>call {site.phone}</a>, or <a href={mailto}>send it from your own email</a>.</p>}</div>
     </form>
   );
 }

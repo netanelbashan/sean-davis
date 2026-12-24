@@ -1,6 +1,9 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Footer, Header } from "@/components/Frame";
 import { Arrow } from "@/components/icons";
+
+export const metadata: Metadata = { title: "Page not found" };
 
 export default function NotFound() {
   return (

@@ -1,5 +1,6 @@
 "use client";
 // Phones only. Shows once the building story is behind you (it would cover the text there), and steps aside while the form is on screen.
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { site } from "@/lib/site";
 
@@ -16,5 +17,5 @@ export default function CtaBar() {
     io.observe(hero); io.observe(form);
     return () => io.disconnect();
   }, []);
-  return <div className="bar" data-show={show || undefined} inert={!show}><a className="btn" href="#analysis">Get my free analysis</a><a className="call" href={`tel:${site.tel}`}>Call</a></div>;
+  return <div className="bar" data-show={show || undefined} inert={!show}><Link className="btn" href="#analysis">Get my free analysis</Link><a className="call" href={`tel:${site.tel}`}>Call</a></div>;
 }

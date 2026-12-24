@@ -2,7 +2,11 @@ import type { Metadata } from "next";
 import { Footer, Header } from "@/components/Frame";
 import { noServer, site } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Privacy" };
+const description = "What this site collects when you ask Sean Davis for a free cost segregation analysis, how it is used, and how to see, correct or delete it.";
+export const metadata: Metadata = {
+  title: "Privacy", description,
+  openGraph: { title: "Privacy | Sean Davis, Madison SPECS", description, url: "./", type: "website", locale: "en_US", siteName: "Sean Davis, Madison SPECS", images: [{ url: "/opengraph-image.png", width: 1200, height: 630 }] }, // set here because a page with its own openGraph loses the shared image
+};
 
 // Draft. Madison's legal team should review it before the site goes live.
 export default function Privacy() {

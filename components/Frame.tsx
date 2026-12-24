@@ -12,10 +12,10 @@ export function Header({ simple = false }: { simple?: boolean }) {
     <>
       <a className="skip" href="#main">Skip to the content</a>
       <header className="top">
-        <Link className="brand" href="/" aria-label="Sean Davis, Madison SPECS, home"><Logo /><span className="who">Sean Davis</span></Link>
-        {!simple && <nav aria-label="Main"><a href="#how">How it works</a><a href="#results">Results</a><a href="#sean">About Sean</a><a href="#faq">Questions</a></nav>}
+        <Link className="brand" href="/" aria-label="Sean Davis, Madison SPECS, home"><Logo /><span className="who">Sean Davis<span className="at">Madison SPECS</span></span></Link>
+        {!simple && <nav aria-label="Main"><Link href="#how">How it works</Link><Link href="#results">Results</Link><Link href="#sean">About Sean</Link><Link href="#faq">Questions</Link></nav>}
         <a className="tel" href={`tel:${site.tel}`}><span className="tel-long">{site.phone}</span><span className="tel-short">Call Sean</span></a>
-        {!simple && <a className="btn small-btn" href="#analysis">Free analysis</a>}
+        {!simple && <Link className="btn small-btn" href="#analysis">Free analysis</Link>}
       </header>
       {!simple && <CtaBar />}
     </>

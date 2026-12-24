@@ -6,15 +6,24 @@ import { Footer, Header } from "@/components/Frame";
 import { Icon } from "@/components/icons";
 import { faqs, file, quotes, site, steps } from "@/lib/site";
 
+// Who is who, for search engines: Sean works for Madison SPECS, and Madison SPECS does the studies
+const id = (part: string) => `${site.url}/#${part}`;
 const ld = {
   "@context": "https://schema.org",
   "@graph": [
     {
-      "@type": "ProfessionalService", name: `${site.name}, ${site.company}`, description: "Engineer-led cost segregation studies for real estate investors.",
-      telephone: site.tel, email: site.email, areaServed: "US", ...(site.url && { url: site.url }),
-      address: { "@type": "PostalAddress", streetAddress: site.address.street, addressLocality: site.address.city, addressRegion: site.address.state, postalCode: site.address.zip, addressCountry: "US" },
-      employee: { "@type": "Person", name: site.name, jobTitle: site.role, sameAs: [site.linkedin] },
+      "@type": "Person", "@id": id("sean"), name: site.name, jobTitle: site.role, telephone: site.tel, email: site.email, sameAs: [site.linkedin],
+      worksFor: { "@id": id("madison") }, ...(site.url && { url: `${site.url}/` }), ...(site.url && site.photo && { image: site.url + site.photo }),
     },
+    {
+      "@type": "Organization", "@id": id("madison"), name: site.company, url: "https://www.madisonspecs.com/",
+      address: { "@type": "PostalAddress", streetAddress: site.address.street, addressLocality: site.address.city, addressRegion: site.address.state, postalCode: site.address.zip, addressCountry: "US" },
+    },
+    {
+      "@type": "Service", "@id": id("service"), name: "Cost segregation study", serviceType: "Cost segregation", description: "Engineer-led cost segregation studies for real estate investors.",
+      provider: { "@id": id("madison") }, areaServed: { "@type": "Country", name: "United States" },
+    },
+    ...(site.url ? [{ "@type": "WebSite", "@id": id("website"), url: `${site.url}/`, name: `${site.name}, ${site.company}`, inLanguage: "en-US", about: { "@id": id("sean") } }] : []),
     { "@type": "FAQPage", mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
   ],
 };
@@ -69,7 +78,7 @@ export default function Home() {
             <div className="zoom">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={file("/drawings/floor.webp")} srcSet={`${file("/drawings/floor-s.webp")} 1000w, ${file("/drawings/floor.webp")} 2200w`} sizes="(max-width: 820px) 100vw, 80vw" alt="One office floor drawn from above. Carpet, desks and cabinets are solid blue; walls and columns are outlines." width={2200} height={1447} loading="lazy" />
-              {notes.map((n) => <span key={n.n} className="pinpoint" data-side={n.side} style={{ left: `${n.x}%`, top: `${n.y}%` }} aria-hidden="true"><b>{n.n}</b><span className="note"><strong>{n.title}</strong>{n.years}</span></span>)}
+              {notes.map((n) => <span key={n.n} className="pinpoint" data-side={n.side} data-key={n.key} style={{ left: `${n.x}%`, top: `${n.y}%` }} aria-hidden="true"><b>{n.n}</b><span className="note"><strong>{n.title}</strong>{n.years}</span></span>)}
             </div>
           </div>
           <ol className="legend">{notes.map((n) => <li key={n.n}><b>{n.n}</b><span>{n.title}</span><span><i className={n.key} />{n.years}</span></li>)}</ol>

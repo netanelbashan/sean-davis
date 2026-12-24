@@ -20,7 +20,7 @@ export const site = {
   /** Set when the domain is known. Empty = search engines are told to stay out. */
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "",
   /** Path under /public, e.g. "/sean.jpg". Empty = his initials. */
-  photo: "",
+  photo: "" as string,
 } as const;
 
 /** Adds the folder the site lives in, for files under /public (GitHub Pages serves it from /repo-name) */
