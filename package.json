@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "build:pages": "node scripts/build-pages.mjs"
+    "build:pages": "node scripts/build-pages.mjs",
+    "deploy:mail": "npx wrangler@4 deploy --config worker/wrangler.jsonc"
   },
   "dependencies": {
     "next": "16.5.2",

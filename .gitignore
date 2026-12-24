@@ -43,3 +43,7 @@ next-env.d.ts
 # test leads
 /.data/
 !.env.example
+
+# wrangler
+.wrangler/
+.dev.vars*

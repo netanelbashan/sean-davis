@@ -19,7 +19,7 @@ export default function Privacy() {
         <h2>What you send</h2>
         <p>Your name, phone number and email, and the property&apos;s type, address, purchase price and closing date.</p>
         <h2>What happens to it</h2>
-        <ul><li>It is emailed to Sean Davis at Madison SPECS.</li><li>It is used to prepare your free analysis and to contact you about it.</li><li>It is not sold or shared for advertising.</li><li>The company that hosts this site and the service that delivers the email handle it on our behalf.</li>{noServer && <li>The email is delivered by Web3Forms (web3forms.com). It says it does not store what you send, but its server logs may hold personal details for up to about two months.</li>}</ul>
+        <ul><li>It is emailed to Sean Davis at Madison SPECS.</li><li>It is used to prepare your free analysis and to contact you about it.</li><li>It is not sold or shared for advertising.</li><li>The company that hosts this site and the service that delivers the email handle it on our behalf.</li>{noServer && <li>The email is delivered by Cloudflare, which keeps a copy for about a week and delivery records for about a month. This site stores nothing itself.</li>}</ul>
         <h2>Cookies and tracking</h2>
         <p>This site uses Google Analytics to see how many people visit, how they found the site, which pages they open, what kind of device they use and roughly where they are. It sets cookies to do that, except for visitors from the European Economic Area, the UK and Switzerland. There are no advertising cookies.</p>
         <p>What you type into the form is never sent to Google Analytics.</p>

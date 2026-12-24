@@ -1,0 +1,18 @@
+{
+  // The mail sender behind the form on sdcostseg.com. Publish with: npm run deploy:mail
+  "name": "sdcostseg-mail",
+  "main": "index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"], // lib/site.ts reads process.env
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "forms.sdcostseg.com", "custom_domain": true }],
+  "send_email": [
+    // Can only ever write to Sean. He has to be a verified destination address in the Cloudflare account.
+    { "name": "SEAN", "destination_address": "SeanDavis@madisonspecs.com", "allowed_sender_addresses": ["website@sdcostseg.com"] },
+    // For ?test. The address is the secret TEST_TO, because this repository is public.
+    { "name": "TEST", "allowed_sender_addresses": ["website@sdcostseg.com"] }
+  ],
+  "ratelimits": [{ "name": "LIMIT", "namespace_id": "7301", "simple": { "limit": 5, "period": 60 } }],
+  "observability": { "enabled": true }
+}
