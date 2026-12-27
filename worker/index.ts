@@ -6,20 +6,37 @@ import { site } from "../lib/site";
 
 type Mail = { from: { email: string; name: string }; to: string; replyTo: { email: string; name: string }; subject: string; text: string };
 type Sender = { send(mail: Mail): Promise<{ messageId: string }> };
-type Env = { SEAN: Sender; TEST: Sender; TEST_TO?: string; LIMIT: { limit(o: { key: string }): Promise<{ success: boolean }> } };
+type Limit = { limit(o: { key: string }): Promise<{ success: boolean }> };
+type Env = { SEAN: Sender; TEST: Sender; TEST_TO?: string; LIMIT: Limit; TOTAL: Limit };
+type Context = { waitUntil(p: Promise<unknown>): void };
 
 const ORIGIN = "https://sdcostseg.com";
 const cors = { "Access-Control-Allow-Origin": ORIGIN, "Access-Control-Allow-Methods": "POST", "Access-Control-Allow-Headers": "Content-Type", "Access-Control-Max-Age": "86400", Vary: "Origin" };
 const answer = (status: number, message = "") => Response.json({ ok: status === 200, message }, { status, headers: cors });
 
+// One home or office gets a whole IPv6 /64, so its addresses count as one visitor
+const visitor = (ip: string) => {
+  if (!ip.includes(":")) return ip;
+  const [start, end] = ip.split("::"), a = start ? start.split(":") : [], b = end ? end.split(":") : [];
+  const full = ip.includes("::") ? [...a, ...Array(Math.max(0, 8 - a.length - b.length)).fill("0"), ...b] : a;
+  return full.slice(0, 4).map((x) => parseInt(x, 16).toString(16)).join(":");
+};
+
+// Remembers for an hour that a lead was sent, as a fingerprint without the details. If the answer got lost
+// and the visitor sends again, Sean does not get it twice. A lead that was corrected in between is sent.
+const sent = async (id: string, lead: Lead, test: boolean) => {
+  const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify([id, test, fields.map((f) => lead[f])])));
+  return `https://forms.sdcostseg.com/sent/${[...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, "0")).join("")}`;
+};
+const memory = () => (caches as unknown as { default: Cache }).default;
+
 const worker = {
-  async fetch(req: Request, env: Env): Promise<Response> {
+  async fetch(req: Request, env: Env, ctx: Context): Promise<Response> {
     if (req.headers.get("origin") !== ORIGIN) return answer(403, "Not allowed from here.");
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
     if (req.method !== "POST") return answer(405, "Only POST.");
     if (!req.headers.get("content-type")?.includes("application/json")) return answer(415, "Only JSON.");
-    const { success } = await env.LIMIT.limit({ key: req.headers.get("cf-connecting-ip") ?? "unknown" });
-    if (!success) return answer(429, "Too many tries. Wait a minute.");
+    if (!(await env.LIMIT.limit({ key: visitor(req.headers.get("cf-connecting-ip") ?? "unknown") })).success) return answer(429, "Too many tries. Wait a minute.");
 
     const raw = await req.text();
     if (raw.length > 8000) return answer(413, "Too long.");
@@ -34,6 +51,13 @@ const worker = {
 
     const test = body.test === true;
     if (test && !env.TEST_TO) return answer(503, "No test inbox is set.");
+
+    const id = typeof body.id === "string" && /^[0-9a-f-]{36}$/i.test(body.id) ? body.id : "";
+    const key = id && (await sent(id, lead, test));
+    if (key && (await memory().match(key))) return answer(200);
+
+    // For everyone together, so a flood from many addresses cannot fill the inbox. Only real leads count.
+    if (!(await env.TOTAL.limit({ key: "all" })).success) return answer(429, "Too many tries. Wait a minute.");
     try {
       await (test ? env.TEST : env.SEAN).send({
         from: { email: "website@sdcostseg.com", name: "Sean Davis website" },
@@ -42,6 +66,7 @@ const worker = {
         subject: (test ? "[TEST] " : "") + subject(lead),
         text: `New lead from your website, sdcostseg.com.\n\n${asText(lead)}\n\nReply to this email to write to ${lead.name} directly.`,
       });
+      if (key) ctx.waitUntil(memory().put(key, new Response("", { headers: { "Cache-Control": "max-age=3600" } })));
       return answer(200);
     } catch (e) {
       const code = String((e as { code?: unknown })?.code ?? "unknown");

@@ -1,6 +1,6 @@
 # Sean Davis · Madison SPECS
 
-One-page site. Next.js, no database, no cookies.
+One-page site. Next.js, no database.
 
 - `npm run dev` to work on it, `npm run build` then `npm start` to run it for real.
 - **Things Sean may change** (phone, photo, studies, questions, quotes): `lib/site.ts`
@@ -10,7 +10,7 @@ One-page site. Next.js, no database, no cookies.
 ## The live site: https://sdcostseg.com (GitHub Pages)
 `npm run build:pages -- sdcostseg.com` writes the site to `out/`, which goes on the `gh-pages` branch. The domain is at Cloudflare: its DNS points to GitHub Pages. To build a preview that search engines cannot see, use `npm run build:pages -- <repo-name> <github-user>` instead. GitHub Pages has no server, so the form is emailed by a small Cloudflare Worker at `forms.sdcostseg.com` (`worker/`), which accepts leads only from https://sdcostseg.com. On a preview address the form offers a call or an email instead.
 
-- Publish it with `npm run deploy:mail`, after `npx wrangler login`.
+- Publish it with `npm run deploy:mail`, after `npx wrangler@4.177.0 login`.
 - Sean's address must be a verified destination address in the Cloudflare account (Email Service > Email Routing > Destination addresses). Cloudflare emails him a link to click. Until then the form tells visitors to call or email him.
 - Open the page with `?test` to send a lead to the test inbox instead. That address is the Worker secret `TEST_TO`, and it must be verified too.
 
