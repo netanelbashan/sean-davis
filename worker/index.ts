@@ -61,7 +61,7 @@ const worker = {
     try {
       await (test ? env.TEST : env.SEAN).send({
         from: { email: "website@sdcostseg.com", name: "Sean Davis website" },
-        to: test ? env.TEST_TO! : site.email,
+        to: test ? env.TEST_TO! : site.email.toLowerCase(), // Cloudflare keeps the verified address in lower case
         replyTo: { email: lead.email, name: lead.name },
         subject: (test ? "[TEST] " : "") + subject(lead),
         text: `New lead from your website, sdcostseg.com.\n\n${asText(lead)}\n\nReply to this email to write to ${lead.name} directly.`,

@@ -9,7 +9,7 @@
   "routes": [{ "pattern": "forms.sdcostseg.com", "custom_domain": true }],
   "send_email": [
     // Can only ever write to Sean. He has to be a verified destination address in the Cloudflare account.
-    { "name": "SEAN", "destination_address": "SeanDavis@madisonspecs.com", "allowed_sender_addresses": ["website@sdcostseg.com"] },
+    { "name": "SEAN", "destination_address": "seandavis@madisonspecs.com", "allowed_sender_addresses": ["website@sdcostseg.com"] },
     // For ?test. The address is the secret TEST_TO, because this repository is public.
     { "name": "TEST", "allowed_sender_addresses": ["website@sdcostseg.com"] }
   ],
