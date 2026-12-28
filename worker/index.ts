@@ -60,7 +60,7 @@ const worker = {
     if (!(await env.TOTAL.limit({ key: "all" })).success) return answer(429, "Too many tries. Wait a minute.");
     try {
       await (test ? env.TEST : env.SEAN).send({
-        from: { email: "website@sdcostseg.com", name: "Sean Davis website" },
+        from: { email: "website@sdcostseg.com", name: "sdcostseg.com leads" }, // not his name: company filters block outside mail that uses an employee's name
         to: test ? env.TEST_TO! : site.email.toLowerCase(), // Cloudflare keeps the verified address in lower case
         replyTo: { email: lead.email, name: lead.name },
         subject: (test ? "[TEST] " : "") + subject(lead),
