@@ -1,0 +1,1030 @@
+/*
+ * מצב עריכה ותצוגת גרסה. נטען רק אצל מנהל מחובר.
+ * כלי עבודה, לא חלק מהעיצוב של האתר: פונט מערכת, מעט צבע, הכל נקרא בשנייה.
+ */
+/* העיצוב של האתר לא נכנס לכלי העריכה */
+:where(.pnx-ui, .pnx-dialog, .pnx-preview, .pnx-history, .pnx-chip) :where(button, input, textarea, select, p, h2, h3, ul, ol, li, label) {
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  letter-spacing: 0;
+  text-transform: none;
+}
+:where(.pnx-ui, .pnx-dialog, .pnx-preview, .pnx-history, .pnx-chip),
+:where(.pnx-ui, .pnx-dialog, .pnx-preview, .pnx-history) :where(*, ::before, ::after) {
+  box-sizing: border-box;
+}
+:where(.pnx-ui, .pnx-dialog, .pnx-preview, .pnx-history) .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+.pnx-ui,
+.pnx-dialog,
+.pnx-preview,
+.pnx-history {
+  --pnx-accent: var(--pnx-ui, var(--pn-brand, #1f4bd8));
+  --pnx-ink: color-mix(in oklab, var(--pnx-accent) 12%, #17171a);
+  --pnx-ink-2: color-mix(in oklab, var(--pnx-accent) 10%, #5f5f66);
+  --pnx-bg: #fff;
+  --pnx-line: color-mix(in srgb, var(--pnx-ink, #1b1b20) 12%, transparent);
+  font-family: system-ui, "Segoe UI", Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
+  letter-spacing: 0;
+  color: var(--pnx-ink);
+}
+
+/* ---------- מה אפשר לערוך ---------- */
+
+html.pnx-editing [data-k] {
+  cursor: text;
+  border-radius: 3px;
+  transition: outline-color 0.15s, background-color 0.15s;
+  outline: 1.5px dashed transparent;
+  outline-offset: 3px;
+}
+html.pnx-editing [data-k][data-kind="image"] {
+  cursor: pointer;
+  outline-offset: -3px;
+}
+html.pnx-editing:not(.pnx-mode-browse) [data-k]:hover,
+html.pnx-editing:not(.pnx-mode-browse) [data-k]:focus-visible {
+  outline-color: color-mix(in srgb, var(--pnx-brand, var(--pn-brand, #1f4bd8)) 60%, transparent);
+}
+html.pnx-editing [data-k].pnx-on {
+  outline: 2px solid var(--pnx-brand, var(--pn-brand, #1f4bd8));
+  background: color-mix(in srgb, var(--pnx-brand, var(--pn-brand, #1f4bd8)) 6%, transparent);
+  cursor: text;
+  caret-color: var(--pnx-brand, var(--pn-brand, #1f4bd8));
+}
+html.pnx-editing [data-k]:empty {
+  min-width: 3em;
+}
+html.pnx-editing [data-k]:empty::before {
+  content: "ריק - לוחצים כדי לכתוב";
+  opacity: 0.65;
+  font-size: max(13px, 0.6em);
+}
+html.pnx-mode-browse [data-k] {
+  cursor: auto;
+}
+.pnx-here {
+  box-shadow: inset 0 0 0 4px var(--pnx-accent);
+}
+/* מקום לפס הכלים, כדי שלא יסתיר את הפוטר */
+html.pnx-editing body {
+  padding-bottom: 76px;
+}
+
+/* ---------- התווית שצצה מעל השדה ---------- */
+
+.pnx-chip {
+  position: fixed;
+  z-index: 2147483000;
+  pointer-events: none;
+  background: var(--pnx-ink);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 5px;
+  white-space: nowrap;
+}
+
+/* ---------- פס הכלים ---------- */
+
+.pnx-bar {
+  position: fixed;
+  z-index: 2147483001;
+  inset-inline: 0;
+  bottom: 14px;
+  margin-inline: auto;
+  width: max-content;
+  max-width: calc(100vw - 20px);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px;
+  background: var(--pnx-ink);
+  color: #fff;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px color-mix(in srgb, var(--pnx-ink, #1b1b20) 28%, transparent);
+  overflow-x: auto;
+}
+.pnx-bar__sep {
+  width: 1px;
+  align-self: stretch;
+  margin: 4px;
+  background: rgba(255, 255, 255, 0.16);
+}
+.pnx-bar__btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.85);
+  font: inherit;
+  font-weight: 500;
+  padding: 8px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.pnx-bar__btn:hover,
+.pnx-bar__btn[aria-expanded="true"] {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+.pnx-bar__exit {
+  color: #ffb3c4;
+}
+.pnx-seg {
+  display: flex;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  padding: 2px;
+}
+.pnx-seg button {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.75);
+  font: inherit;
+  font-weight: 500;
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.pnx-seg button[aria-checked="true"] {
+  background: #fff;
+  color: var(--pnx-ink);
+  font-weight: 600;
+}
+.pnx-ui :focus-visible,
+.pnx-dialog :focus-visible,
+.pnx-preview :focus-visible,
+.pnx-history :focus-visible {
+  outline: 2px solid var(--pnx-brand, var(--pn-brand, #1f4bd8));
+  outline-offset: 2px;
+}
+
+.pnx-pages {
+  position: relative;
+}
+.pnx-pages__menu {
+  position: fixed;
+  bottom: 74px;
+  inset-inline: 0;
+  margin-inline: auto;
+  width: min(340px, calc(100vw - 20px));
+  max-height: min(60vh, 520px);
+  overflow-y: auto;
+  background: var(--pnx-bg);
+  color: var(--pnx-ink);
+  border: 1px solid var(--pnx-line);
+  border-radius: 12px;
+  box-shadow: 0 16px 40px color-mix(in srgb, var(--pnx-ink, #1b1b20) 20%, transparent);
+  padding: 8px;
+}
+.pnx-pages__g {
+  margin: 8px 8px 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--pnx-ink-2);
+}
+.pnx-pages__menu a {
+  display: block;
+  padding: 8px;
+  border-radius: 7px;
+  color: inherit;
+  text-decoration: none;
+}
+.pnx-pages__menu a:hover {
+  background: color-mix(in srgb, var(--pnx-ink, #1b1b20) 5%, transparent);
+}
+.pnx-pages__menu a[aria-current="page"] {
+  font-weight: 700;
+  color: var(--pnx-accent);
+}
+
+/* ---------- כפתורים, שדות ---------- */
+
+.pnx-btn {
+  appearance: none;
+  border: 1px solid transparent;
+  background: var(--pnx-ink);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  padding: 9px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.pnx-btn:hover {
+  background: #000;
+}
+.pnx-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.pnx-btn--small {
+  padding: 7px 12px;
+  font-size: 13px;
+}
+.pnx-btn--ghost {
+  background: transparent;
+  color: var(--pnx-ink);
+  border-color: var(--pnx-line);
+}
+.pnx-btn--ghost:hover {
+  background: color-mix(in srgb, var(--pnx-ink, #1b1b20) 5%, transparent);
+}
+.pnx-input {
+  width: 100%;
+  font: inherit;
+  color: var(--pnx-ink);
+  background: #fff;
+  border: 1px solid color-mix(in srgb, var(--pnx-ink, #1b1b20) 20%, transparent);
+  border-radius: 8px;
+  padding: 9px 11px;
+}
+.pnx-input:focus {
+  border-color: var(--pnx-ink);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(42, 109, 244, 0.2);
+}
+textarea.pnx-input {
+  resize: vertical;
+  min-height: 80px;
+}
+.pnx-x {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  font-size: 22px;
+  line-height: 1;
+  color: var(--pnx-ink-2);
+  cursor: pointer;
+}
+.pnx-x:hover {
+  background: color-mix(in srgb, var(--pnx-ink, #1b1b20) 7%, transparent);
+  color: var(--pnx-ink);
+}
+.pnx-muted {
+  color: var(--pnx-ink-2);
+  margin: 12px 0;
+}
+.pnx-error {
+  color: #b3122e;
+  margin: 10px 0 0;
+  font-weight: 500;
+}
+.pnx-tabs {
+  display: flex;
+  gap: 18px;
+  border-bottom: 1px solid var(--pnx-line);
+  margin-bottom: 14px;
+}
+.pnx-tabs button {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-weight: 600;
+  color: var(--pnx-ink-2);
+  padding: 8px 0 10px;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  cursor: pointer;
+}
+.pnx-tabs button[aria-selected="true"] {
+  color: var(--pnx-ink);
+  border-bottom-color: var(--pnx-ink);
+}
+
+/* ---------- הודעות קופצות ---------- */
+
+.pnx-toasts {
+  position: fixed;
+  z-index: 2147483002;
+  bottom: 78px;
+  inset-inline: 0;
+  margin-inline: auto;
+  width: max-content;
+  max-width: calc(100vw - 20px);
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+}
+/* חלונית פתוחה מעל הסרגל: ההודעות עולות לראש המסך, ולא מכסות את הכפתורים שלה */
+html:has(.pnx-pages__menu) .pnx-toasts {
+  bottom: auto;
+  top: 20px;
+}
+.pnx-toast {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: #fff;
+  border: 1px solid var(--pnx-line);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--pnx-ink, #1b1b20) 16%, transparent);
+  border-radius: 10px;
+  padding: 9px 9px 9px 14px;
+  padding-inline: 14px 9px;
+  font-weight: 500;
+  animation: pnx-in 0.25s ease-out;
+}
+.pnx-toast.is-error {
+  border-color: #f1b8c4;
+  color: #b3122e;
+}
+.pnx-toast button {
+  appearance: none;
+  border: 0;
+  background: color-mix(in srgb, var(--pnx-ink, #1b1b20) 6%, transparent);
+  font: inherit;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  color: var(--pnx-ink);
+}
+@keyframes pnx-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.pnx-tip {
+  position: fixed;
+  z-index: 2147483002;
+  bottom: 78px;
+  inset-inline: 0;
+  margin-inline: auto;
+  width: min(460px, calc(100vw - 20px));
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  background: #fff;
+  border: 1px solid var(--pnx-line);
+  box-shadow: 0 12px 32px color-mix(in srgb, var(--pnx-ink, #1b1b20) 18%, transparent);
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+.pnx-tip p {
+  margin: 0;
+}
+
+/* ---------- חלון (תמונה) ---------- */
+
+.pnx-dialog {
+  margin: auto; /* איפוס של האתר (* { margin: 0 }) מבטל את המרכוז של הדפדפן */
+  width: min(640px, calc(100vw - 24px));
+  max-height: calc(100vh - 40px);
+  border: 0;
+  border-radius: 14px;
+  padding: 18px 20px 20px;
+  background: var(--pnx-bg);
+  box-shadow: 0 24px 60px color-mix(in srgb, var(--pnx-ink, #1b1b20) 30%, transparent);
+}
+.pnx-dialog::backdrop {
+  background: color-mix(in srgb, var(--pnx-ink, #1b1b20) 45%, transparent);
+}
+.pnx-dialog__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.pnx-dialog h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+}
+.pnx-drop {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  text-align: center;
+  border: 1.5px dashed color-mix(in srgb, var(--pnx-ink, #1b1b20) 25%, transparent);
+  border-radius: 12px;
+  padding: 28px 16px;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+.pnx-drop:hover,
+.pnx-drop.is-over {
+  background: rgba(42, 109, 244, 0.05);
+  border-color: #2a6df4;
+}
+.pnx-drop:focus-within {
+  border-color: #2a6df4;
+  box-shadow: 0 0 0 3px rgba(42, 109, 244, 0.2);
+}
+.pnx-drop__now {
+  width: 160px;
+  height: 110px;
+  object-fit: cover;
+  border-radius: 8px;
+  margin-bottom: 8px;
+}
+.pnx-drop__t {
+  font-weight: 600;
+}
+.pnx-drop__s {
+  color: var(--pnx-ink-2);
+  font-size: 13px;
+}
+.pnx-lib__grid {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 8px;
+  max-height: 50vh;
+  overflow-y: auto;
+}
+.pnx-lib__grid button {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #f0f0f1;
+  cursor: pointer;
+}
+.pnx-lib__grid button:hover {
+  border-color: color-mix(in srgb, var(--pnx-ink, #1b1b20) 40%, transparent);
+}
+.pnx-lib__grid button.is-on {
+  border-color: var(--pnx-accent);
+}
+.pnx-lib__grid img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* ---------- היסטוריה ---------- */
+
+.pnx-history {
+  position: fixed;
+  z-index: 2147483001;
+  top: 0;
+  bottom: 0;
+  inset-inline-end: 0;
+  width: min(360px, 100vw);
+  background: var(--pnx-bg);
+  border-inline-start: 1px solid var(--pnx-line);
+  box-shadow: 0 0 40px color-mix(in srgb, var(--pnx-ink, #1b1b20) 15%, transparent);
+  padding: 16px 16px 90px;
+  overflow-y: auto;
+  animation: pnx-side 0.25s ease-out;
+}
+@keyframes pnx-side {
+  from {
+    transform: translateX(-24px);
+    opacity: 0;
+  }
+}
+.pnx-history__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.pnx-history h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+}
+.pnx-history__tip {
+  color: var(--pnx-ink-2);
+  font-size: 13px;
+  margin: -4px 0 12px;
+}
+.pnx-history__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.pnx-history__list > li {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  border-radius: 9px;
+}
+.pnx-history__list > li.is-active {
+  background: color-mix(in srgb, var(--pnx-accent) 8%, transparent);
+  box-shadow: inset 3px 0 0 var(--pnx-accent);
+}
+.pnx-ver {
+  flex: 1;
+  min-width: 0;
+  appearance: none;
+  border: 0;
+  background: transparent;
+  text-align: start;
+  font: inherit;
+  color: inherit;
+  padding: 10px;
+  border-radius: 9px;
+  cursor: pointer;
+  display: grid;
+  gap: 2px;
+}
+.pnx-ver:hover {
+  background: color-mix(in srgb, var(--pnx-ink, #1b1b20) 5%, transparent);
+}
+.pnx-ver__pin {
+  font-size: 12px;
+  font-weight: 700;
+  color: #b07800;
+}
+.pnx-ver__label {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.pnx-ver__meta {
+  font-size: 12px;
+  color: var(--pnx-ink-2);
+}
+.pnx-ver__at {
+  opacity: 0.7;
+}
+.pnx-star {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  width: 34px;
+  height: 34px;
+  margin-top: 6px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.pnx-star svg {
+  fill: none;
+  stroke: color-mix(in srgb, var(--pnx-ink, #1b1b20) 40%, transparent);
+  stroke-width: 1.6;
+}
+.pnx-star:hover svg {
+  stroke: #b07800;
+}
+.pnx-star[aria-pressed="true"] svg {
+  fill: #f0b100;
+  stroke: #b07800;
+}
+.pnx-ver__name {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 8px 4px;
+}
+.pnx-ver__name .pnx-input {
+  width: 150px;
+  padding: 6px 8px;
+}
+.pnx-history__more {
+  width: 100%;
+  margin-top: 10px;
+}
+
+/* ---------- פס תצוגה של גרסה קודמת ---------- */
+
+/* פס התצוגה צף בתחתית, כדי שראש האתר (התפריט והכותרת) יישאר גלוי להשוואה */
+.pnx-preview {
+  position: fixed;
+  z-index: 2147483001;
+  bottom: 14px;
+  inset-inline-start: 14px;
+  inset-inline-end: calc(min(360px, 100vw) + 14px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+  padding: 10px 14px;
+  background: #fff5d6;
+  border: 1px solid #ecd48a;
+  border-radius: 14px;
+  box-shadow: 0 18px 40px -18px color-mix(in srgb, var(--pnx-ink, #1b1b20) 45%, transparent);
+}
+.pnx-preview__what {
+  margin: 0;
+  display: grid;
+}
+.pnx-preview__what span {
+  color: var(--pnx-ink-2);
+  font-size: 13px;
+}
+.pnx-preview__do {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.pnx-preview__ask {
+  font-weight: 500;
+}
+.pnx-preview ~ .pnx-history {
+  top: 0;
+}
+
+@media (max-width: 768px) {
+  .pnx-bar {
+    gap: 2px;
+    padding: 5px;
+    font-size: 13px;
+  }
+  .pnx-bar__btn {
+    padding: 8px 7px;
+  }
+  .pnx-seg button {
+    padding: 6px 8px;
+  }
+  .pnx-preview {
+    top: 0;
+    bottom: auto;
+    inset-inline: 0;
+    border-radius: 0;
+    border-width: 0 0 1px;
+  }
+  .pnx-history {
+    top: auto;
+    height: 55vh;
+    width: 100vw;
+    border-inline-start: 0;
+    border-top: 1px solid var(--pnx-line);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pnx-toast,
+  .pnx-history {
+    animation: none;
+  }
+  .pnx-spin {
+    animation-duration: 2.4s;
+  }
+}
+
+/* כשמגירת ההיסטוריה פתוחה, סרגל העריכה מתמרכז בחלק הגלוי של המסך */
+@media (min-width: 769px) {
+  html:has(.pnx-history) .pnx-bar {
+    inset-inline-end: min(360px, 100vw);
+  }
+}
+
+@media (max-width: 420px) {
+  .pnx-bar__pub,
+  .pnx-bar__panel,
+  .pnx-bar__sep {
+    display: none;
+  }
+  .pnx-bar {
+    font-size: 12.5px;
+  }
+  .pnx-bar__btn {
+    padding: 8px 6px;
+  }
+  .pnx-seg button {
+    padding: 6px 7px;
+  }
+}
+html.pnx-editing [data-k][data-label]:empty::before {
+  content: "+ " attr(data-label);
+}
+
+/* ---------- העיפרון של מנהל שגולש באתר ---------- */
+.pnx-pen {
+  position: fixed;
+  z-index: 900;
+  right: 20px;
+  bottom: 20px;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--pnx-ink);
+  color: #fff;
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--pnx-ink, #1b1b20) 28%, transparent);
+  transition: background 0.15s;
+}
+.pnx-pen:hover {
+  background: var(--pnx-accent);
+}
+.pnx-pen:focus-visible {
+  outline: 2px solid var(--pnx-brand, var(--pn-brand, #1f4bd8));
+  outline-offset: 3px;
+}
+@media print {
+  .pnx-ui {
+    display: none;
+  }
+}
+
+/* ---------- שורות ברשימה ---------- */
+.pnx-row {
+  position: absolute;
+  z-index: 2147483000;
+  display: flex;
+  padding: 3px;
+  border-radius: 9px;
+  background: var(--pnx-ink);
+}
+.pnx-row button {
+  appearance: none;
+  width: 36px;
+  height: 32px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-size: 16px;
+  cursor: pointer;
+}
+.pnx-row button:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+.pnx-row button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.pnx-add {
+  display: block;
+}
+.pnx-addbtn {
+  appearance: none;
+  margin-block: 14px;
+  padding: 8px 14px;
+  border: 1.5px dashed color-mix(in srgb, var(--pnx-brand, var(--pn-brand, #1f4bd8)) 45%, transparent);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--pnx-brand, var(--pn-brand, #1f4bd8));
+  font: 600 14px system-ui, "Segoe UI", Arial, sans-serif;
+  cursor: pointer;
+}
+.pnx-addbtn:hover {
+  background: color-mix(in srgb, var(--pnx-brand, var(--pn-brand, #1f4bd8)) 6%, transparent);
+}
+.pnx-newstep {
+  min-height: 2em;
+  margin-block: 20px;
+  font-size: 18px;
+  line-height: 1.5;
+}
+html.pnx-mode-browse .pnx-addbtn {
+  display: none;
+}
+.pnx-noimg {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 220px;
+  border: 1.5px dashed color-mix(in srgb, var(--pnx-brand, var(--pn-brand, #1f4bd8)) 45%, transparent);
+  color: var(--pnx-brand, var(--pn-brand, #1f4bd8));
+  font: 600 15px system-ui, "Segoe UI", Arial, sans-serif;
+}
+
+/* ---------- תוכן חופשי על העמוד ---------- */
+.pnx-ui.pnx-richview,
+.pnx-ui.pnx-rich {
+  --pn-ink: var(--pnx-ink, #1b1b20);
+  --pn-ink-2: var(--pnx-ink-2, #5f5f66);
+  --pn-ink-3: #75757d;
+  --pn-line: color-mix(in srgb, var(--pnx-ink, #1b1b20) 8%, transparent);
+  --pn-line-2: color-mix(in srgb, var(--pnx-ink, #1b1b20) 14%, transparent);
+  --pn-blue: #2a6df4;
+  font: inherit;
+  color: inherit;
+}
+.pnx-richview {
+  border-radius: 6px;
+  outline: 1.5px dashed transparent;
+  outline-offset: 8px;
+  cursor: text;
+}
+.pnx-richview:hover {
+  outline-color: color-mix(in srgb, var(--pnx-brand, var(--pn-brand, #1f4bd8)) 60%, transparent);
+}
+.pnx-richview__none {
+  color: var(--pnx-brand, var(--pn-brand, #1f4bd8));
+}
+.pnx-rich .pn-toolbar button {
+  font-family: system-ui, "Segoe UI", Arial, sans-serif;
+}
+.pnx-rich .pn-rich .ProseMirror {
+  font-size: 17px;
+}
+.pnx-rich__do {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+  color: var(--pnx-ink-2, #5f5f66);
+  font: 13px system-ui, "Segoe UI", Arial, sans-serif;
+}
+
+/* ---------- פרטי העמוד ---------- */
+.pnx-bar__pub {
+  background: #1f8a4c;
+  color: #fff;
+}
+.pnx-bar__pub:hover {
+  background: #1a7441;
+}
+.pnx-info {
+  display: grid;
+  gap: 12px;
+  padding: 8px;
+}
+.pnx-info .pnx-pages__g {
+  display: block;
+  margin: 0 0 6px;
+}
+.pnx-switch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.pnx-switch input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: #1f8a4c;
+}
+.pnx-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.pnx-chips button,
+.pnx-info__do button {
+  appearance: none;
+  padding: 7px 12px;
+  border: 1px solid var(--pnx-line);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.pnx-chips button[aria-pressed="true"] {
+  border-color: var(--pnx-ink);
+  background: var(--pnx-ink);
+  color: #fff;
+}
+.pnx-info__do {
+  display: flex;
+  gap: 6px;
+  padding-top: 12px;
+  border-top: 1px solid var(--pnx-line);
+}
+.pnx-info__do .is-del {
+  color: #b3122e;
+}
+
+/* ---------- האתר בתוך העורך (/admin/build): המסגרות והסרגלים מצוירים מבחוץ, כאן רק הכתיבה ---------- */
+
+html.pnx-build {
+  scrollbar-width: thin;
+}
+html.pnx-build body {
+  padding-bottom: 0;
+  user-select: none;
+}
+html.pnx-build [data-k] {
+  outline: none;
+}
+html.pnx-build:not(.pnx-mode-browse) [data-k]:is(:hover, :focus-visible) {
+  outline: none;
+}
+html.pnx-build [data-k].pnx-on {
+  outline: none;
+  user-select: text;
+}
+html.pnx-build .pnx-rich {
+  user-select: text;
+}
+/* כותבים על העמוד עצמו: הטקסט נשאר במקומו ובגודל שלו, ומעליו סרגל */
+html.pnx-build .pnx-rich .pn-rich {
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+html.pnx-build .pnx-rich .pn-toolbar {
+  zoom: var(--pnx-un, 1);
+  top: calc(var(--pnx-head, 0px) / var(--pnx-un, 1));
+  margin-bottom: 8px;
+  border: 0;
+  border-radius: 9px;
+  box-shadow: 0 2px 10px color-mix(in srgb, var(--pnx-ink, #1b1b20) 16%, transparent);
+}
+html.pnx-build .pnx-rich .ProseMirror {
+  min-height: 3em;
+  padding: 0;
+  font: inherit;
+}
+html.pnx-build .pnx-rich__do {
+  zoom: var(--pnx-un, 1);
+}
+html.pnx-build [data-n][data-off] {
+  opacity: 0.32;
+}
+/* אזור קבוע עטוף בסימון שלא תופס מקום, ולכן מעמעמים את מה שבתוכו */
+html.pnx-build [data-off][style*="contents"] > * {
+  opacity: 0.32;
+}
+html.pnx-build [data-drag] {
+  opacity: 0.3;
+}
+html.pnx-build [data-k].is-blank:empty {
+  display: none;
+}
+html.pnx-build .pb-el:is(:hover, :focus-within) [data-k].is-blank:empty {
+  display: inline;
+}
+html.pnx-editing .pb-e-h [data-k][data-label].is-blank:empty::before {
+  font-size: 1em;
+}
+/* הרמז לחלק הריק לא מזיז את הטקסט שלידו */
+html.pnx-editing .pb-e-h [data-k].is-blank:empty {
+  position: absolute;
+  margin-inline-start: 0.4em;
+  font-size: max(13px, 0.35em);
+  white-space: nowrap;
+}
+.pb-empty,
+.pb-blank {
+  display: grid;
+  place-items: center;
+  min-height: 130px;
+  padding: 20px;
+  border: 2px dashed color-mix(in srgb, currentColor 34%, transparent);
+  border-radius: 14px;
+  font: 600 17px/1.4 system-ui, "Segoe UI", Arial, sans-serif;
+  text-align: center;
+  cursor: pointer;
+}
+.pb-blank {
+  min-height: 360px;
+  margin: 140px var(--p-side, 5vw);
+}
+.pb-none {
+  padding: 26px;
+  border: 2px dashed color-mix(in srgb, currentColor 30%, transparent);
+  border-radius: 14px;
+  text-align: center;
+}
+
+/* ---------- תנועה ---------- */
+.pnx-bar__btn,
+.pnx-seg button,
+.pnx-btn {
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s, scale 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.pnx-bar__btn:active,
+.pnx-seg button:active,
+.pnx-btn:active {
+  scale: 0.96;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pnx-bar,
+  .pnx-tip,
+  .pnx-pages__menu {
+    animation: pnx-in 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .pnx-pages__menu {
+    animation-duration: 0.25s;
+  }
+}
+@media (max-width: 768px) {
+  /* בטלפון אין מקום לעורך */
+  .pnx-bar__adv {
+    display: none;
+  }
+}

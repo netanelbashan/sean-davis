@@ -2,9 +2,12 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { asDate, asMoney, asText, checkAll, checkField, NOT_CLOSED, personFields, propertyFields, subject, tidy, type Errors, type Field, type Lead } from "@/lib/lead";
+import { asDate, asMoney, asText, checkAll, checkField, labels, NOT_CLOSED, personFields, propertyFields, subject, tidy, type Errors, type Field, usPhone, type Lead } from "@/lib/lead";
 import { sendLead } from "@/lib/send";
-import { CONSENT, noServer, propertyTypes, site } from "@/lib/site";
+import { CONSENT, live, propertyTypes } from "@/lib/site";
+import { E } from "@/panel/edit/Content";
+import { sendInquiry } from "@/panel/inquiry";
+import { useContact } from "./useContact";
 import { Arrow } from "./icons";
 
 const empty: Lead = { type: "", address: "", price: "", closing: "", name: "", phone: "", email: "" };
@@ -12,13 +15,13 @@ const empty: Lead = { type: "", address: "", price: "", closing: "", name: "", p
 export default function LeadForm() {
   const [lead, setLead] = useState(empty), [errors, setErrors] = useState<Errors>({}), [step, setStep] = useState(1);
   const [state, setState] = useState<"idle" | "sending" | "failed">("idle");
-  const form = useRef<HTMLFormElement>(null), id = useRef(""), router = useRouter();
+  const form = useRef<HTMLFormElement>(null), id = useRef(""), saved = useRef(false), router = useRouter(), contact = useContact();
   // Open the page with ?test to send a lead to the test inbox instead of Sean. The form says so clearly.
   const [testing, setTesting] = useState(false), [answer, setAnswer] = useState("");
-  useEffect(() => { if (noServer && new URLSearchParams(location.search).has("test")) setTesting(true); }, []);
+  useEffect(() => { if (live && new URLSearchParams(location.search).has("test")) setTesting(true); }, []);
   const open = lead.closing === NOT_CLOSED;
   // opened on click and kept out of the link itself, because Analytics can record link addresses
-  const mailto = `mailto:${site.email}?subject=${encodeURIComponent(subject(lead))}&body=${encodeURIComponent(asText(lead))}`;
+  const mailto = `mailto:${contact.email}?subject=${encodeURIComponent(subject(lead))}&body=${encodeURIComponent(asText(lead))}`;
 
   const focus = (f: Field) => requestAnimationFrame(() => form.current?.querySelector<HTMLElement>(`[name="${f}"]:not(:disabled)`)?.focus());
   const set = (f: Field, v: string) => { setLead((l) => ({ ...l, [f]: v })); if (errors[f]) setErrors((e) => ({ ...e, [f]: checkField(f, v) })); };
@@ -38,6 +41,11 @@ export default function LeadForm() {
     id.current ||= crypto.randomUUID(); // the same id on a retry, so Sean never gets the lead twice
     try {
       const trap = (form.current!.elements.namedItem("company_site") as HTMLInputElement).value;
+      // the lead is kept in the panel first, so it is not lost if the email fails. Once, also when the visitor tries again
+      if (!testing && !saved.current) saved.current = await sendInquiry({
+        name: lead.name, phone: usPhone(lead.phone).replace(/^(\d{3})(\d{3})/, "$1-$2-"), email: lead.email, subject: `${lead.type}, ${lead.address}`, website: trap,
+        details: propertyFields.map((f) => ({ label: labels[f], value: lead[f] })),
+      }).then((r) => r.ok, () => false);
       await sendLead(lead, id.current, trap, testing);
       if (!testing && !trap) (window as { gtag?: (...a: unknown[]) => void }).gtag?.("event", "generate_lead"); // that it happened, never the details
       router.push("/thanks");
@@ -86,10 +94,10 @@ export default function LeadForm() {
           {field("phone", "Phone number", { type: "tel", autoComplete: "tel", placeholder: "732-555-0123", enterKeyHint: "next" })}
           {field("email", "Email", { type: "email", autoComplete: "email", placeholder: "you@company.com", enterKeyHint: "send" })}
           <div>
-            <button className="btn" type="submit" aria-disabled={state === "sending"}>{state === "sending" ? "Sending…" : "Get my free analysis"}<Arrow /></button>
+            <button className="btn" type="submit" aria-disabled={state === "sending"}>{state === "sending" ? "Sending…" : <E k="c:cta.main" />}<Arrow /></button>
             <div role="status" ref={status}>{state === "failed" && (testing
               ? <p className="fail">Test not delivered. Answer: {answer}</p>
-              : <p className="fail">It didn&apos;t go through, but your details are still here. Try again, <a href={`tel:${site.tel}`}>call {site.phone}</a>, or <a href={`mailto:${site.email}`} onClick={(e) => { e.preventDefault(); location.href = mailto; }}>send it from your own email</a>.</p>)}</div>
+              : <p className="fail">It didn&apos;t go through, but your details are still here. Try again, <a href={`tel:${contact.tel}`}>call {contact.phone}</a>, or <a href={`mailto:${contact.email}`} onClick={(e) => { e.preventDefault(); location.href = mailto; }}>send it from your own email</a>.</p>)}</div>
           </div>
           <p className="small">{CONSENT} <Link className="inline" href="/privacy" target="_blank">Privacy<span className="sr"> (opens in a new tab)</span></Link></p>
           <button className="lnk" type="button" onClick={() => { setStep(1); setState("idle"); focus("address"); }}>Back to the property</button>

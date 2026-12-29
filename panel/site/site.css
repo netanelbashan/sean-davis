@@ -1,0 +1,345 @@
+/*
+ * העיצוב של עמודים שנבנים בפאנל, ושל עמודי סוגי התוכן.
+ * קודם ממלאים את המשתנים שלמעלה לפי האתר. אם זה לא מספיק, משנים כאן חופשי: הפאנל לא תלוי בזה.
+ */
+.pb {
+  --pb-ink: var(--ink); /* צבע הטקסט */
+  --pb-accent: var(--pnx-brand); /* צבע המותג, מתוך config.ts. כפתורים והדגשות */
+  --pb-on-accent: #fff; /* הטקסט שעל הכפתור */
+  --pb-title: var(--display); /* הגופן של הכותרות */
+  --pb-weight: 700; /* העובי של הכותרות */
+  --pb-h1: clamp(44px, 7.6vw, 132px); /* גודל כותרת העמוד */
+  --pb-h2: var(--t-title); /* גודל כותרת של אזור */
+  --pb-side: var(--out); /* השוליים בצדדים, כמו בשאר האתר */
+  --pb-gap: var(--s-5); /* הרווח בין אזורים */
+  --pb-top: var(--s-4); /* מקום לתפריט העליון. ל-main של האתר כבר יש padding? --pb-side ו---pb-top הם 0px */
+  --pb-r: 0px; /* עיגול הפינות של תמונות */
+  --pb-r-btn: var(--r-pill);
+  --pb-line: var(--line);
+  /* הגוונים של האתר, לרקע של אזורים */
+  --pb-paper: var(--paper);
+  --pb-card: var(--white);
+  --pb-soft: var(--soft);
+  --pb-tint: var(--landscape);
+  --pb-dark: var(--ink);
+
+  color: var(--pb-ink);
+  padding: var(--pb-top) var(--pb-side) var(--pb-gap);
+}
+.pb > * + * {
+  margin-top: var(--pb-gap);
+}
+:where(.pb) :is(p, h1, h2, h3, ul, ol, dl, blockquote) {
+  margin: 0;
+}
+
+/* ---------- טקסט ---------- */
+.pb-h1,
+.pb-h2,
+.pb-h3 {
+  font-family: var(--pb-title);
+  font-weight: var(--pb-weight);
+  text-wrap: balance;
+}
+.pb-h1 {
+  font-size: var(--pb-h1);
+  line-height: 1;
+}
+.pb-h2 {
+  font-size: var(--pb-h2);
+  line-height: 1.05;
+}
+.pb-h3 {
+  font-size: clamp(20px, 1.7vw, 28px);
+  line-height: 1.2;
+}
+.pb em {
+  font-style: normal;
+  color: var(--pb-accent);
+}
+.pb-eyebrow {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--pb-accent);
+}
+.pb-lead {
+  max-width: 36em;
+  font-size: clamp(16px, 1.25vw, 20px);
+  line-height: 1.6;
+}
+.pb-eyebrow + *,
+.pb-back + * {
+  margin-top: 14px !important;
+}
+.pb-h1 + .pb-lead,
+.pb-h2 + .pb-lead,
+.pb-h3 + * {
+  margin-top: 18px;
+}
+.pb-btn {
+  display: inline-block;
+  margin-top: 28px;
+  padding: 15px 28px;
+  border-radius: var(--pb-r-btn);
+  background: var(--pb-accent);
+  color: var(--pb-on-accent);
+  font-weight: 700;
+  text-decoration: none;
+  transition: filter 0.2s;
+}
+.pb-btn:hover {
+  filter: brightness(1.12);
+}
+
+/* ---------- תמונות ---------- */
+.pb-img {
+  display: block;
+  overflow: hidden;
+  border-radius: var(--pb-r);
+}
+.pb-img img,
+.pb-gallery img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ---------- אזורים ---------- */
+.pb-hero,
+.pb-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(28px, 5vw, 88px);
+  align-items: center;
+}
+.pb-hero .pb-img {
+  aspect-ratio: 5 / 4;
+}
+.pb-split .pb-img {
+  aspect-ratio: 4 / 5;
+  max-height: 80vh;
+}
+.pb-split--flip > :first-child {
+  order: 2;
+}
+.pb-hero--plain,
+.pb-split--plain {
+  grid-template-columns: minmax(0, 60rem);
+}
+.pb-text {
+  width: min(100%, 44rem);
+  margin-inline: auto;
+}
+.pb-text > * + * {
+  margin-top: 32px;
+}
+.pb-quote {
+  width: min(100%, 60rem);
+  margin-inline: auto;
+  text-align: center;
+}
+.pb-quote p {
+  font-family: var(--pb-title);
+  font-size: clamp(26px, 3.4vw, 54px);
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.pb-quote cite {
+  display: block;
+  margin-top: 18px;
+  font-style: normal;
+}
+.pb-gallery ul {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: 16px;
+}
+.pb-gallery li {
+  aspect-ratio: 1;
+  border-radius: var(--pb-r);
+  overflow: hidden;
+}
+.pb-gallery .pb-h2 + ul,
+.pb-items .pb-h2 + *,
+.pb-list .pb-h1 + * {
+  margin-top: clamp(28px, 4vw, 56px);
+}
+.pb-cta {
+  padding-top: var(--pb-gap);
+  border-top: 1px solid var(--pb-line);
+  text-align: center;
+}
+.pb-cta .pb-lead {
+  margin-inline: auto;
+}
+
+/* ---------- כרטיסים ---------- */
+.pb-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: clamp(32px, 3vw, 48px) clamp(16px, 2vw, 32px);
+}
+.pb-card {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  color: inherit;
+  text-decoration: none;
+}
+.pb-card .pb-img {
+  aspect-ratio: 4 / 3;
+  margin-bottom: 8px;
+}
+.pb-card .pb-img img {
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+a.pb-card:hover .pb-img img {
+  transform: scale(1.04);
+}
+.pb-card__tag {
+  font-size: 14px;
+  color: var(--pb-accent);
+}
+.pb-card__title {
+  font-family: var(--pb-title);
+  font-weight: var(--pb-weight);
+  font-size: clamp(20px, 1.6vw, 26px);
+  line-height: 1.2;
+}
+.pb-card__text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  line-height: 1.5;
+}
+
+/* ---------- עמוד של פריט ---------- */
+.pb-back {
+  display: inline-block;
+  color: inherit;
+  text-underline-offset: 4px;
+}
+.pb .pb-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 40px;
+  margin-top: 28px;
+}
+.pb-facts dt {
+  font-size: 14px;
+}
+.pb-facts dd {
+  margin: 0;
+  font-weight: 700;
+}
+.pb-next {
+  display: grid;
+  gap: 6px;
+  padding-top: 32px;
+  border-top: 1px solid var(--pb-line);
+  color: inherit;
+  text-decoration: none;
+}
+.pb-next b {
+  font-family: var(--pb-title);
+  font-size: clamp(24px, 2.6vw, 40px);
+  line-height: 1.1;
+}
+.pb-next:hover b {
+  color: var(--pb-accent);
+}
+
+/* ---------- תוכן חופשי מהעורך ---------- */
+.pb-rich {
+  font-size: clamp(16px, 1.2vw, 19px);
+  line-height: 1.75;
+}
+.pb-rich > * + * {
+  margin-top: 1em;
+}
+.pb-rich h2,
+.pb-rich h3 {
+  font-family: var(--pb-title);
+  font-weight: var(--pb-weight);
+  line-height: 1.2;
+  margin-top: 1.6em;
+}
+.pb-rich h2 {
+  font-size: 1.6em;
+}
+.pb-rich h3 {
+  font-size: 1.25em;
+}
+.pb-rich ul,
+.pb-rich ol {
+  padding: 0;
+  padding-inline-start: 1.3em;
+}
+.pb-rich ul {
+  list-style: disc;
+}
+.pb-rich ol {
+  list-style: decimal;
+}
+.pb-rich li + li {
+  margin-top: 0.4em;
+}
+.pb-rich li::marker {
+  color: var(--pb-accent);
+}
+.pb-rich a {
+  color: var(--pb-accent);
+  text-underline-offset: 3px;
+}
+.pb-rich blockquote {
+  padding-inline-start: 1em;
+  border-inline-start: 3px solid var(--pb-accent);
+}
+.pb-rich img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--pb-r);
+}
+
+/* ---------- רק למי שמחובר ---------- */
+.pb .pb-img:has(.pnx-noimg) {
+  aspect-ratio: auto;
+}
+.pb-back + .pb-draft {
+  margin-inline-start: 14px;
+}
+.pb .pb-draft + * {
+  margin-top: 18px;
+}
+.pb-draft,
+.pb-note {
+  display: inline-block;
+  padding: 8px 14px;
+  border: 1px dashed currentColor;
+  border-radius: 8px;
+  font-size: 14px;
+  color: inherit;
+}
+
+@media (max-width: 768px) {
+  .pb-hero,
+  .pb-split {
+    grid-template-columns: 1fr;
+  }
+  .pb-split--flip > :first-child {
+    order: 0;
+  }
+  .pb-split .pb-img {
+    aspect-ratio: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pb * {
+    transition: none !important;
+  }
+}

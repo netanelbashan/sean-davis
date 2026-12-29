@@ -7,19 +7,32 @@
     "build": "next build",
     "start": "next start",
     "build:pages": "node scripts/build-pages.mjs",
-    "deploy:mail": "npx wrangler@4.177.0 deploy --config worker/wrangler.jsonc"
+    "deploy:mail": "npx wrangler@4.177.0 deploy --config worker/wrangler.jsonc",
+    "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+    "panel:db": "wrangler d1 migrations apply sean-davis-db --local",
+    "panel:db:live": "wrangler d1 migrations apply sean-davis-db --remote"
   },
   "dependencies": {
     "next": "16.5.2",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "three": "^0.187.0"
+    "three": "^0.187.0",
+    "@anthropic-ai/sdk": "^1.25.0",
+    "@opennextjs/cloudflare": "^1.21.2",
+    "@tiptap/extension-image": "^3.35.3",
+    "@tiptap/extension-link": "^3.35.3",
+    "@tiptap/extension-placeholder": "^3.35.3",
+    "@tiptap/pm": "^3.35.3",
+    "@tiptap/react": "^3.35.3",
+    "@tiptap/starter-kit": "^3.35.3"
   },
   "devDependencies": {
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@types/three": "^0.187.0",
-    "typescript": "^5"
+    "typescript": "^5",
+    "wrangler": "^4.177.0"
   }
 }

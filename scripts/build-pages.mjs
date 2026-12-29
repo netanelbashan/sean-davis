@@ -2,7 +2,9 @@
 // node scripts/build-pages.mjs <domain>                    the real site, on its own domain, open to search engines
 // node scripts/build-pages.mjs <repo-name> <github-user>   a preview at user.github.io/repo-name, hidden from them
 import { spawnSync } from "node:child_process";
-import { writeFileSync } from "node:fs";
+import { existsSync, writeFileSync } from "node:fs";
+
+if (existsSync("panel")) { console.error("This version has a panel and needs a server, so it cannot go to GitHub Pages. Switch to main to build the live site."); process.exit(1); }
 
 const [target, user] = process.argv.slice(2);
 if (!target || (!user && !target.includes("."))) { console.error("usage: npm run build:pages -- <domain>  or  -- <repo-name> <github-user>"); process.exit(1); }

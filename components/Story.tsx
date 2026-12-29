@@ -4,7 +4,7 @@
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import type { Anchor } from "@/lib/building";
-import { file } from "@/lib/site";
+import { E } from "@/panel/edit/Content";
 import { Arrow } from "./icons";
 
 //            hero  intro  39    15    5
@@ -43,7 +43,7 @@ export default function Story() {
       let gl: InstanceType<typeof THREE.WebGLRenderer>;
       try { gl = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" }); }
       catch { // no WebGL: a still drawing, which moves to the middle once the opening screen is behind
-        poster.removeAttribute("srcset"); poster.src = file("/drawings/open.webp");
+        poster.removeAttribute("srcset"); poster.src = "/drawings/open.webp";
         const move = () => { el.toggleAttribute("data-mid", -el.getBoundingClientRect().top > innerHeight * 0.3); };
         move(); addEventListener("scroll", move, { passive: true }); stop = () => removeEventListener("scroll", move); return;
       }
@@ -140,7 +140,7 @@ export default function Story() {
         <div className="nums"><span className="d" data-num>39</span><span className="d" data-num>15</span><span className="d" data-num>5</span></div>
         <div className="slot-hero">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="poster" src={file("/drawings/poster.webp")} srcSet={`${file("/drawings/poster-s.webp")} 760w, ${file("/drawings/poster.webp")} 1200w`} sizes="(max-width: 820px) 62vw, 49vw" alt="" width={1200} height={1076} fetchPriority="high" />
+          <img className="poster" src="/drawings/poster.webp" srcSet="/drawings/poster-s.webp 760w, /drawings/poster.webp 1200w" sizes="(max-width: 820px) 62vw, 49vw" alt="" width={1200} height={1076} fetchPriority="high" />
         </div>
         <div className="slot-mid" />
         <canvas />
@@ -150,30 +150,30 @@ export default function Story() {
 
       <section className="hero" id="top">
         <div className="copy">
-          <h1><span className="giant">We break down your building.</span> <span className="second">You bring down your tax bill.</span></h1>
-          <p className="lead">Engineer-led cost segregation studies for real estate investors.</p>
-          <Link className="btn" href="#analysis">Get my free analysis<Arrow /></Link>
+          <h1><E as="span" className="giant" k="c:hero.title" /> <E as="span" className="second" k="c:hero.second" /></h1>
+          <E as="p" className="lead" k="c:hero.lead" multi />
+          <Link className="btn" href="#analysis"><E k="c:cta.main" /><Arrow /></Link>
         </div>
-        <ul className="facts"><li>All 50 states</li><li>Site visit by an engineer</li><li>Full audit support</li></ul>
+        <ul className="facts"><E as="li" k="c:hero.fact1" /><E as="li" k="c:hero.fact2" /><E as="li" k="c:hero.fact3" /></ul>
       </section>
 
       <section id="how" aria-labelledby="how-title">
         <div className="beat" data-beat><div className="say">
-          <h2 id="how-title">Why wait 39 years to write off a carpet?</h2>
-          <p>The IRS lets you depreciate parts of your building over 5 or 15 years, instead of 27.5 or 39. A cost segregation study finds those parts.</p>
+          <E as="h2" id="how-title" k="c:how.title" />
+          <E as="p" k="c:how.text" multi />
         </div></div>
         <div className="beat" data-beat><div className="say">
-          <p className="key"><i className="k-39" />39 years</p><h3>The structure</h3>
-          <p>Walls, floors and roof take the longest: 39 years for commercial buildings, 27.5 for residential. Without a study, everything gets treated this way.</p>
+          <p className="key"><i className="k-39" />39 years</p><E as="h3" k="c:how.long.title" />
+          <E as="p" k="c:how.long.text" multi />
         </div></div>
         <div className="beat" data-beat><div className="say">
-          <p className="key"><i className="k-15" />15 years</p><h3>The land around it</h3>
-          <p>Parking lots, landscaping, outdoor lighting and sidewalks are land improvements.</p>
+          <p className="key"><i className="k-15" />15 years</p><E as="h3" k="c:how.land.title" />
+          <E as="p" k="c:how.land.text" multi />
         </div></div>
         <div className="beat" data-beat><div className="say">
-          <p className="key"><i className="k-5" />5 years</p><h3>What&apos;s inside</h3>
-          <p>Carpet, cabinets and decorative lighting wear out fast, and the tax rules agree. Moving them here puts bigger deductions in your first years.</p>
-          <Link className="btn" href="#analysis">See what my building has<Arrow /></Link>
+          <p className="key"><i className="k-5" />5 years</p><E as="h3" k="c:how.inside.title" />
+          <E as="p" k="c:how.inside.text" multi />
+          <Link className="btn" href="#analysis"><E k="c:how.cta" /><Arrow /></Link>
         </div></div>
       </section>
     </div>

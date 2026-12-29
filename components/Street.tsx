@@ -1,11 +1,12 @@
 "use client";
-// Five real studies as one street, drawn to scale: each building's AREA is its purchase price,
+// The real studies (a list in the panel) as one street, drawn to scale: each building's AREA is its purchase price,
 // and the solid part of that area is the share depreciated in the first year.
 import { useEffect, useRef } from "react";
-import { studies, type Study } from "@/lib/site";
+import type { Study } from "@/lib/lists";
+import { E } from "@/panel/edit/Content";
 
 type Pt = [number, number]; // x 0..1 left to right, y 0..1 from the ground up
-const SHAPES: Record<Study["shape"], { ratio: number; outline: Pt[]; detail: string[]; door: [number, number, number] }> = {
+const SHAPES: Record<string, { ratio: number; outline: Pt[]; detail: string[]; door: [number, number, number] }> = {
   // detail lines are in the same 0..1 space: "x1 y1 x2 y2"
   office: { ratio: 0.72, outline: [[0, 0], [0, 1], [1, 0.86], [1, 0]], detail: ["0 .2 1 .2", "0 .4 1 .4", "0 .6 1 .6", "0 .78 1 .78", ".25 .2 .25 .95", ".5 .2 .5 .92", ".75 .2 .75 .88"], door: [0.42, 0.16, 0.13] },
   retail: { ratio: 3.1, outline: [[0, 0], [0, 0.72], [0.3, 0.72], [0.3, 1], [0.46, 0.9], [0.46, 0.72], [1, 0.72], [1, 0]], detail: ["0 .46 1 .46", "0 .54 1 .54", ".1 0 .1 .46", ".2 0 .2 .46", ".3 0 .3 .72", ".46 0 .46 .72", ".56 0 .56 .46", ".67 0 .67 .46", ".78 0 .78 .46", ".89 0 .89 .46"], door: [0.35, 0.06, 0.36] },
@@ -24,14 +25,15 @@ const below = (p: Pt[], h: number): Pt[] => p.flatMap((q, i): Pt[] => {
 });
 const levelFor = (p: Pt[], share: number) => { let lo = 0, hi = 1; const goal = area(p) * share; for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (area(below(p, m)) < goal) lo = m; else hi = m; } return (lo + hi) / 2; };
 
-const built = studies.map((s) => {
-  const g = SHAPES[s.shape], h = Math.sqrt((s.price * K) / (area(g.outline) * g.ratio)), share = s.first / s.price;
+const build = (studies: Study[]) => studies.map((s) => {
+  const g = SHAPES[s.shape.trim().toLowerCase()] ?? SHAPES.office, h = Math.sqrt((Math.max(s.price, 5e5) * K) / (area(g.outline) * g.ratio)), share = s.price ? Math.min(1, s.first / s.price) : 0;
   return { ...s, g, h: Math.round(h * 10) / 10, w: Math.round(h * g.ratio * 10) / 10, share, level: levelFor(g.outline, share) };
 });
 
-const money = (n: number) => "$" + n.toLocaleString("en-US");
+const short = (n: number) => (n >= 1e6 ? `$${(n / 1e6).toFixed(1)}M` : `$${Math.round(n / 1e3)}K`);
 
-export default function Street() {
+export default function Street({ studies }: { studies: Study[] }) {
+  const built = build(studies);
   const wrap = useRef<HTMLElement>(null), rail = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -56,25 +58,25 @@ export default function Street() {
   return (
     <section className="street" id="results" ref={wrap} aria-labelledby="results-title">
       <div className="pin">
-        <div className="rail" ref={rail} tabIndex={0} role="group" aria-label="Five studies, scroll sideways">
+        <div className="rail" ref={rail} tabIndex={0} role="group" aria-label={`${built.length} studies, scroll sideways`}>
           <div className="street-head">
-            <h2 id="results-title">Five buildings, first year</h2>
-            <p>Drawn to scale. The bigger the building, the higher the price. The solid blue is the share written off in year one.</p>
+            <E as="h2" id="results-title" k="c:results.title" />
+            <E as="p" k="c:results.text" multi />
           </div>
           <ul>
             {built.map((b) => {
               const X = (x: number) => (x * b.w).toFixed(1), Y = (y: number) => ((1 - y) * b.h).toFixed(1);
-              const d = "M" + b.g.outline.map(([x, y]) => `${X(x)} ${Y(y)}`).join("L") + "Z", id = `clip-${b.shape}`;
+              const d = "M" + b.g.outline.map(([x, y]) => `${X(x)} ${Y(y)}`).join("L") + "Z", id = `clip-${b.id}`;
               return (
-                <li key={b.type} data-house style={{ ["--w" as string]: b.w, ["--h" as string]: b.h, ["--level" as string]: b.level }}>
-                  <p className="sum d">{b.label}</p>
+                <li key={b.id} data-house style={{ ["--w" as string]: b.w, ["--h" as string]: b.h, ["--level" as string]: b.level }}>
+                  <p className="sum d">{short(b.first)}</p>
                   <svg viewBox={`-1 -1 ${b.w + 2} ${b.h + 2}`} role="img" aria-label={`${Math.round(b.share * 100)}% of the building is solid blue`}>
                     <clipPath id={id}><path d={d} /></clipPath>
                     <path className="wall" d={d} />
                     <g clipPath={`url(#${id})`}><rect className="fill" width={b.w} height={b.h} y={0} /></g>
                     <path className="ink" d={d + b.g.detail.map((l) => { const [x, y, a, c] = l.split(" ").map(Number); return `M${X(x)} ${Y(y)}L${X(a)} ${Y(c)}`; }).join("") + `M${X(b.g.door[0])} ${Y(0)}V${Y(b.g.door[2])}H${X(b.g.door[0] + b.g.door[1])}V${Y(0)}`} />
                   </svg>
-                  <div className="plate"><h3>{b.type}</h3><p>{b.city}</p><p>Bought for {money(b.price)}</p><p><b>{Math.round(b.share * 100)}%</b> written off in year one</p></div>
+                  <div className="plate"><E as="h3" k={`item:${b.id}:title`} v={b.type} /><E as="p" k={`item:${b.id}:city`} v={b.city} label="עיר ומדינה" /><p>Bought for <E k={`item:${b.id}:price`} v={b.priceText} label="סכום הקנייה" /></p><p><b>{Math.round(b.share * 100)}%</b> written off in year one</p></div>
                 </li>
               );
             })}

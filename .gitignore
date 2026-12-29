@@ -47,3 +47,7 @@ next-env.d.ts
 # wrangler
 .wrangler/
 .dev.vars*
+
+# פאנל הניהול: סודות, סיסמאות ותוצרי בנייה
+.open-next/
+panel-users.local.md

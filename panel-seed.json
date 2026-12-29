@@ -1,0 +1,214 @@
+{
+  "types": [
+    {
+      "slug": "studies",
+      "name": "תוצאות: בניינים",
+      "singular": "בניין",
+      "icon": "tag",
+      "has_pages": false,
+      "fields": [
+        {
+          "key": "title",
+          "label": "סוג הנכס",
+          "kind": "text"
+        },
+        {
+          "key": "city",
+          "label": "עיר ומדינה",
+          "kind": "text"
+        },
+        {
+          "key": "price",
+          "label": "סכום הקנייה",
+          "kind": "text",
+          "hint": "בדולרים, למשל $8,469,000. קובע את גודל הבניין בציור"
+        },
+        {
+          "key": "first",
+          "label": "הפחת בשנה הראשונה",
+          "kind": "text",
+          "hint": "בדולרים, למשל $1,200,000. קובע כמה מהבניין כחול. זה פחת, לא חיסכון במס"
+        },
+        {
+          "key": "shape",
+          "label": "צורת הבניין בציור",
+          "kind": "text",
+          "hint": "אחת מאלה: office, retail, multifamily, nursing, store"
+        }
+      ],
+      "items": [
+        {
+          "title": "Office",
+          "city": "Warrenville, IL",
+          "price": "$8,469,000",
+          "first": "$1,200,000",
+          "shape": "office"
+        },
+        {
+          "title": "Flex-use retail center",
+          "city": "Sterling, VA",
+          "price": "$27,500,000",
+          "first": "$3,500,000",
+          "shape": "retail"
+        },
+        {
+          "title": "Multifamily",
+          "city": "Suitland, MD",
+          "price": "$7,212,000",
+          "first": "$1,500,000",
+          "shape": "multifamily"
+        },
+        {
+          "title": "Skilled nursing facility",
+          "city": "Baldwin City, KS",
+          "price": "$2,567,000",
+          "first": "$616,000",
+          "shape": "nursing"
+        },
+        {
+          "title": "Walgreens",
+          "city": "Federal Heights, CO",
+          "price": "$7,143,000",
+          "first": "$1,100,000",
+          "shape": "store"
+        }
+      ]
+    },
+    {
+      "slug": "steps",
+      "name": "התהליך: שלבים",
+      "singular": "שלב",
+      "icon": "doc",
+      "has_pages": false,
+      "fields": [
+        {
+          "key": "title",
+          "label": "שם השלב",
+          "kind": "text"
+        },
+        {
+          "key": "text",
+          "label": "הסבר",
+          "kind": "multi"
+        }
+      ],
+      "items": [
+        {
+          "title": "Free feasibility analysis",
+          "text": "You tell me about the property. I send back an estimate of what a study could give you."
+        },
+        {
+          "title": "Your documents",
+          "text": "If you go ahead, you send the paperwork, like your closing statement."
+        },
+        {
+          "title": "Site visit",
+          "text": "One of our engineers comes to the property. We schedule it around you."
+        },
+        {
+          "title": "Draft report",
+          "text": "You get the draft in three weeks or less, and you and your CPA can review it."
+        },
+        {
+          "title": "Final study",
+          "text": "Once you approve the draft, we send the final study."
+        }
+      ]
+    },
+    {
+      "slug": "reviews",
+      "name": "המלצות",
+      "singular": "המלצה",
+      "icon": "star",
+      "has_pages": false,
+      "fields": [
+        {
+          "key": "title",
+          "label": "שם הממליץ",
+          "kind": "text"
+        },
+        {
+          "key": "text",
+          "label": "הציטוט",
+          "kind": "multi",
+          "hint": "בלי גרשיים, הם נוספים לבד. ההמלצה הראשונה מוצגת בגדול"
+        },
+        {
+          "key": "role",
+          "label": "תפקיד וחברה",
+          "kind": "text"
+        },
+        {
+          "key": "city",
+          "label": "עיר ומדינה",
+          "kind": "text"
+        }
+      ],
+      "items": [
+        {
+          "title": "Michael Katz",
+          "text": "They always do a fantastic job; on time and with amazing results.",
+          "role": "Managing Principal, Signature Properties",
+          "city": "Baltimore, MD"
+        },
+        {
+          "title": "Christine Wallace",
+          "text": "The reports are comprehensive and very detailed.",
+          "role": "Portfolio Controller, The Davis Companies",
+          "city": "Boston, MA"
+        },
+        {
+          "title": "Jonathan Ehrenfeld",
+          "text": "They are our go‑to provider.",
+          "role": "CEO, Blue Ocean",
+          "city": "Baltimore, MD"
+        }
+      ]
+    },
+    {
+      "slug": "questions",
+      "name": "שאלות נפוצות",
+      "singular": "שאלה",
+      "icon": "book",
+      "has_pages": false,
+      "fields": [
+        {
+          "key": "title",
+          "label": "השאלה",
+          "kind": "text"
+        },
+        {
+          "key": "answer",
+          "label": "התשובה",
+          "kind": "multi"
+        }
+      ],
+      "items": [
+        {
+          "title": "What does a study cost?",
+          "answer": "The price is fixed, and it depends on the size and type of the property and the scope of the work. You see it before you commit to anything."
+        },
+        {
+          "title": "Will this put me at risk of an audit?",
+          "answer": "Cost segregation is an established method, and the IRS publishes its own guide to how a study should be done. Ours are done by engineers and accountants. If the IRS asks about yours, we stand behind it with full audit support, at no extra cost."
+        },
+        {
+          "title": "Doesn't my CPA already do this?",
+          "answer": "Usually not. A study needs engineers as well as accountants, so most CPAs send it out. We work alongside yours."
+        },
+        {
+          "title": "I bought the building years ago. Is it too late?",
+          "answer": "Often it isn't. Depreciation you missed can usually be claimed in one year, with Form 3115, without amending old tax returns."
+        },
+        {
+          "title": "What happens when I sell?",
+          "answer": "Some of the depreciation you took may be taxed at the sale. That's called recapture. Many owners still come out ahead because they had the money to use in the meantime. Check your own numbers with your CPA."
+        },
+        {
+          "title": "What if a study isn't worth it for my property?",
+          "answer": "Then we'll tell you. That's what the free analysis is for, and you find out before you've paid anything."
+        }
+      ]
+    }
+  ]
+}

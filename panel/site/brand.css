@@ -1,0 +1,28 @@
+/* הסמל על כל רקע */
+.ds .mark .mark__p {
+  fill: var(--m, var(--c-accent));
+}
+.ds :is(.is-accent, .ds-seal, .is-word, .is-front, .is-dark, .is-ink) .mark {
+  --m: #fff;
+}
+.ds .ds-seal .ds-stamp .mark {
+  --m: var(--c-accent);
+}
+
+/* הטקסטים של המותג באנגלית, והעמוד בעברית: כל טקסט באנגלית נקרא משמאל לימין */
+.ds-gate h1 {
+  direction: ltr;
+}
+.ds :is(.ds-pick span, .ds-means b, .ds-prod h3, .ds-prod p, .ds-prod b, .ds-form :is(button, .ds-cap), .ds-bill :is(dt, dd)) {
+  unicode-bidi: plaintext;
+}
+.ds .ds-bill > p {
+  unicode-bidi: plaintext;
+}
+
+/* Syne רחב, והשם נחתך מעט בטלפון */
+@media (max-width: 700px) {
+  .ds .ds-gate h1 {
+    scale: 0.92;
+  }
+}
