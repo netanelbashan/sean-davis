@@ -9,10 +9,15 @@ One-page site with a management panel. Next.js; the texts are kept in a Cloudfla
 - **Look and sizes**: `app/(site)/tokens.css` (copied from `../design-system/tokens.css`) and `app/(site)/globals.css`
 - **The 3D building**: `lib/building.ts`. The scroll story that drives it: `components/Story.tsx`
 
-## This branch is not live yet
-The panel needs a server, so this version cannot run on GitHub Pages. It is set up for Cloudflare Workers (`wrangler.jsonc`, `npm run deploy`). Until the move, the live site is built from `main` as described next. `npm run build:pages` works only on `main`: do not run it here.
+## Running on Cloudflare
+The panel needs a server, so this version runs as the Cloudflare Worker `sean-davis`, with the D1 database `sean-davis-us`.
 
-## The live site: https://sdcostseg.com (GitHub Pages, from `main`)
+- **Upload a change in the code**: `npm run deploy`. A new file in `migrations/` first needs `npm run panel:db:live`. Texts changed in the panel need no upload.
+- **How the domain is connected**: Worker routes on `sdcostseg.com/*` and `www.sdcostseg.com/*`. They work while the DNS record of `sdcostseg.com` is proxied (orange cloud).
+- **Going back to the old site**: turn the proxy off (grey cloud) on the root CNAME record. It still points to GitHub Pages, `netanelbashan.github.io`.
+- `npm run build:pages` works only on `main`: do not run it here.
+
+## The old site (GitHub Pages, from `main`)
 `npm run build:pages -- sdcostseg.com` writes the site to `out/`, which goes on the `gh-pages` branch. The domain is at Cloudflare: its DNS points to GitHub Pages. To build a preview that search engines cannot see, use `npm run build:pages -- <repo-name> <github-user>` instead. GitHub Pages has no server, so the form is emailed by a small Cloudflare Worker at `forms.sdcostseg.com` (`worker/`), which accepts leads only from https://sdcostseg.com. On a preview address the form offers a call or an email instead.
 
 - Publish it with `npm run deploy:mail`, after `npx wrangler@4.177.0 login`.

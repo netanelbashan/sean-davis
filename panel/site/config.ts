@@ -21,7 +21,7 @@ export const PANEL = {
   /** לאן כפתור בעמוד חדש מוביל: הטופס, עמוד יצירת קשר או וואטסאפ */
   contact: "/#analysis",
   /** מי שבנה את האתר. מופיע ב"שכחתי סיסמה": אליו פונים בשביל סיסמה חדשה. whatsapp: ספרות בלבד, 9725... */
-  help: { name: "Netanel", whatsapp: "" },
+  help: { name: "Netanel", whatsapp: "972586901371" },
 
   /** כתובות שכבר תפוסות על ידי עמודים קבועים באתר. ההתקנה ממלאת אותן לבד */
   taken: ["admin","privacy","thanks"] as string[],

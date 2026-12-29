@@ -14,8 +14,8 @@ export const site = {
   mailer: "https://forms.sdcostseg.com",
   /** Calendly or similar. Empty = the page offers a phone call instead. */
   bookingUrl: process.env.NEXT_PUBLIC_BOOKING_URL ?? "",
-  /** Set when the domain is known. Empty = search engines are told to stay out. */
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "",
+  /** The real domain, in the uploaded build only. Empty = search engines are told to stay out. */
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? (process.env.NODE_ENV === "production" ? "https://sdcostseg.com" : ""),
   /** Google Analytics measurement ID (public by nature). Empty = no measuring. */
   gaId: "G-JWRWXLBR06" as string,
   /** Path under /public, e.g. "/sean.jpg". Empty = his initials. */

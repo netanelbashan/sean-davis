@@ -7,6 +7,13 @@
     "nodejs_compat",
     "global_fetch_strictly_public"
   ],
+  "workers_dev": false,
+  "preview_urls": false,
+  // routes, not a custom domain: the DNS record of GitHub Pages stays, so turning its proxy off brings the old site back
+  "routes": [
+    { "pattern": "sdcostseg.com/*", "zone_name": "sdcostseg.com" },
+    { "pattern": "www.sdcostseg.com/*", "zone_name": "sdcostseg.com" }
+  ],
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS"
@@ -20,15 +27,18 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "sean-davis-db",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_name": "sean-davis-us", // in the eastern US, near Sean's visitors
+      "database_id": "8101d93f-a1f1-4b5f-a1db-cdbd5787d789",
+      "preview_database_id": "00000000-0000-0000-0000-000000000000", // the copy on this computer
       "migrations_dir": "migrations"
     }
   ],
   "vars": {
-    "SITE_URL": "http://localhost:3000"
+    "SITE_URL": "https://sdcostseg.com"
   },
+  // the automatic request logs hold visitors' IP addresses, so they stay off
   "observability": {
-    "enabled": true
+    "enabled": true,
+    "logs": { "enabled": true, "invocation_logs": false }
   }
 }

@@ -10,8 +10,8 @@
     "deploy:mail": "npx wrangler@4.177.0 deploy --config worker/wrangler.jsonc",
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
-    "panel:db": "wrangler d1 migrations apply sean-davis-db --local",
-    "panel:db:live": "wrangler d1 migrations apply sean-davis-db --remote"
+    "panel:db": "wrangler d1 migrations apply sean-davis-us --local",
+    "panel:db:live": "wrangler d1 migrations apply sean-davis-us --remote"
   },
   "dependencies": {
     "next": "16.5.2",
