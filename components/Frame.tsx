@@ -35,7 +35,7 @@ export function Footer() {
         <p><b>Office</b><E k="c:contact.street" /><br /><E k="c:contact.city" />, <E k="c:contact.state" /> <E k="c:contact.zip" /></p>
         <div><b>More from Madison</b><ul><li><a className="lnk" href="https://www.madisonspecs.com/">Madison SPECS</a></li><li><a className="lnk" href="https://www.madisontitle.com/">Madison Title</a></li><li><a className="lnk" href="https://www.madison1031.com/">Madison 1031</a></li><li><a className="lnk" href="https://www.lprd.com/">LeaseProbe and Real Diligence</a></li></ul></div>
       </div>
-      <div className="foot-end"><p>Results vary by property. Nothing on this site is tax, legal or accounting advice; talk to your own advisor before you act.</p><p>© {new Date().getFullYear()} {site.name}, {site.company} · <Link className="lnk" href="/privacy">Privacy</Link></p></div>
+      <div className="foot-end"><p>Results vary by property. Nothing on this site is tax, legal or accounting advice; talk to your own advisor before you act.</p><p>© {new Date().getFullYear()} {site.name}, {site.company} · <Link className="lnk" href="/privacy">Privacy</Link><br />Website by <a className="lnk" href="https://bashandigital.com/">Bashan Digital</a></p></div>
     </footer>
   );
 }
